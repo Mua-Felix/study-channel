@@ -1,0 +1,45 @@
+{% extends 'base/base.html' %}
+{% block title %}{{ course.code }} Materials{% endblock %}
+{% block content %}
+<div class="page-header d-flex justify-content-between align-items-start">
+  <div>
+    <a href="/courses/{{ course.code }}/" class="btn btn-outline-secondary btn-sm mb-3"><i class="fas fa-arrow-left me-1"></i>Back to Course</a>
+    <h1><i class="fas fa-book-open me-2 text-primary"></i>{{ course.code }} — Learning Materials</h1>
+  </div>
+  <a href="/lms/{{ course.code }}/quizzes/" class="btn btn-warning"><i class="fas fa-brain me-1"></i>Quizzes</a>
+</div>
+<div class="row g-3">
+  {% for m in materials %}
+  <div class="col-md-6 col-lg-4">
+    <div class="card shadow-sm h-100" style="border-radius:14px">
+      <div class="card-body p-3">
+        <div class="d-flex align-items-center gap-3 mb-2">
+          <div style="width:42px;height:42px;border-radius:12px;display:flex;align-items:center;justify-content:center;
+            background:{% if m.material_type == 'video' %}#fef3c7{% elif m.material_type == 'pdf' %}#fee2e2{% elif m.material_type == 'slide' %}#ede9fe{% else %}#dcfce7{% endif %}">
+            <i class="fas {% if m.material_type == 'video' %}fa-play-circle text-yellow-500{% elif m.material_type == 'pdf' %}fa-file-pdf text-red-500{% elif m.material_type == 'slide' %}fa-presentation text-purple-500{% else %}fa-link text-green-500{% endif %}"
+               style="color:{% if m.material_type == 'video' %}#d97706{% elif m.material_type == 'pdf' %}#dc2626{% elif m.material_type == 'slide' %}#7c3aed{% else %}#059669{% endif %}"></i>
+          </div>
+          <div>
+            <div class="fw-semibold small">{{ m.title }}</div>
+            <span class="badge bg-light text-dark border" style="font-size:.65rem">{{ m.get_material_type_display }}</span>
+          </div>
+          {% if progress|default:False %}
+            {% if m.id in progress and progress|get_item:m.id %}
+            <i class="fas fa-check-circle text-success ms-auto"></i>
+            {% endif %}
+          {% endif %}
+        </div>
+        <p class="text-muted small mb-3">{{ m.description|truncatechars:80 }}</p>
+        <a href="/lms/material/{{ m.pk }}/" class="btn btn-primary btn-sm w-100">
+          <i class="fas fa-play me-1"></i>Open Material
+        </a>
+      </div>
+    </div>
+  </div>
+  {% empty %}
+  <div class="col-12 text-center py-5 text-muted">
+    <i class="fas fa-book-open fa-3x mb-3 d-block"></i>No materials uploaded yet for this course.
+  </div>
+  {% endfor %}
+</div>
+{% endblock %}

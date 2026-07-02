@@ -1,0 +1,46 @@
+{% extends 'base/base.html' %}
+{% block title %}Subscription Plans{% endblock %}
+{% load humanize %}
+{% block content %}
+<div class="page-header text-center">
+  <h1><i class="fas fa-star me-2 text-warning"></i>SmartLearn Subscription Plans</h1>
+  <p class="text-muted">Choose the plan that works best for you. Prices in FCFA.</p>
+</div>
+<div class="row g-4 justify-content-center">
+  {% for plan in plans %}
+  <div class="col-md-6 col-lg-3">
+    <div class="card h-100 shadow-sm {% if plan.name == 'premium' %}border-primary border-2{% endif %}" style="border-radius:20px;overflow:hidden">
+      {% if plan.name == 'premium' %}<div style="background:#4f46e5;color:white;text-align:center;padding:6px;font-size:.8rem;font-weight:700">⭐ MOST POPULAR</div>{% endif %}
+      <div class="card-body p-4 d-flex flex-column">
+        <h5 class="fw-bold mb-1">{{ plan.display_name }}</h5>
+        <div class="mb-3">
+          <span style="font-size:2rem;font-weight:800">{{ plan.price_monthly|floatformat:0|intcomma }}</span>
+          <span class="text-muted small"> FCFA/mo</span>
+        </div>
+        <ul class="list-unstyled mb-4 flex-grow-1">
+          {% for f in plan.features %}
+          <li class="py-1"><i class="fas fa-check text-success me-2"></i>{{ f }}</li>
+          {% endfor %}
+          <li class="py-1">
+            {% if plan.ai_access %}<i class="fas fa-robot text-primary me-2"></i><strong>AI Assistant</strong>
+            {% else %}<i class="fas fa-times text-muted me-2"></i><span class="text-muted">No AI access</span>{% endif %}
+          </li>
+        </ul>
+        {% if current and current.plan.name == plan.name %}
+        <button class="btn btn-success w-100" disabled><i class="fas fa-check me-1"></i>Current Plan</button>
+        {% else %}
+        <form method="post" action="/subscriptions/subscribe/{{ plan.name }}/">
+          {% csrf_token %}
+          <button type="submit" class="btn {% if plan.name == 'premium' %}btn-primary{% else %}btn-outline-primary{% endif %} w-100">
+            {% if plan.name == 'free' %}Get Started Free{% else %}Subscribe Now{% endif %}
+          </button>
+        </form>
+        {% endif %}
+      </div>
+    </div>
+  </div>
+  {% empty %}
+  <div class="col-12 text-center text-muted py-5">No subscription plans configured yet.</div>
+  {% endfor %}
+</div>
+{% endblock %}

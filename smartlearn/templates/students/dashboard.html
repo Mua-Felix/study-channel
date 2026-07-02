@@ -1,0 +1,160 @@
+{% extends 'base/base.html' %}
+{% block title %}Student Dashboard{% endblock %}
+
+{% block content %}
+<div class="page-header">
+  <h1>{{ greeting }}</h1>
+  <p class="text-muted">Student ID: <strong>{{ profile.student_id }}</strong> &nbsp;|&nbsp; {{ profile.level|default:"—" }} &nbsp;|&nbsp; {{ profile.department|default:"—" }}</p>
+</div>
+
+<!-- Stats -->
+<div class="row g-4 mb-4">
+  <div class="col-xl-3 col-md-6">
+    <div class="stat-card stat-blue">
+      <div class="stat-icon"><i class="fas fa-book-open"></i></div>
+      <div class="stat-info">
+        <div class="stat-value">{{ total_courses }}</div>
+        <div class="stat-label">Enrolled Courses</div>
+      </div>
+    </div>
+  </div>
+  <div class="col-xl-3 col-md-6">
+    <div class="stat-card stat-green">
+      <div class="stat-icon"><i class="fas fa-clipboard-check"></i></div>
+      <div class="stat-info">
+        <div class="stat-value">{{ completed_assignments }}</div>
+        <div class="stat-label">Submissions Done</div>
+      </div>
+    </div>
+  </div>
+  <div class="col-xl-3 col-md-6">
+    <div class="stat-card stat-orange">
+      <div class="stat-icon"><i class="fas fa-user-check"></i></div>
+      <div class="stat-info">
+        <div class="stat-value">{{ attendance_rate }}%</div>
+        <div class="stat-label">Attendance Rate</div>
+      </div>
+    </div>
+  </div>
+  <div class="col-xl-3 col-md-6">
+    <div class="stat-card stat-purple">
+      <div class="stat-icon"><i class="fas fa-star"></i></div>
+      <div class="stat-info">
+        <div class="stat-value">{{ profile.gpa|default:"—" }}</div>
+        <div class="stat-label">GPA</div>
+      </div>
+    </div>
+  </div>
+</div>
+
+<div class="row g-4">
+  <!-- My Courses -->
+  <div class="col-lg-6">
+    <div class="card shadow-sm h-100">
+      <div class="card-header bg-white d-flex justify-content-between">
+        <h6 class="mb-0 fw-bold"><i class="fas fa-book me-2"></i>My Courses</h6>
+        <a href="/courses/" class="btn btn-sm btn-outline-primary">Browse More</a>
+      </div>
+      <div class="card-body p-0">
+        <ul class="list-group list-group-flush">
+          {% for e in enrollments %}
+          <li class="list-group-item py-3">
+            <div class="d-flex align-items-center">
+              <div class="course-icon me-3"><i class="fas fa-book-open text-primary"></i></div>
+              <div class="flex-grow-1">
+                <div class="fw-semibold">{{ e.course.title }}</div>
+                <small class="text-muted">{{ e.course.code }} &bull; {{ e.course.credits }} credits</small>
+              </div>
+              <div>
+                {% if e.grade %}<span class="badge bg-success">Grade: {{ e.grade }}</span>{% endif %}
+                <a href="/lms/{{ e.course.code }}/materials/" class="btn btn-sm btn-outline-primary ms-1">
+                  <i class="fas fa-play"></i>
+                </a>
+              </div>
+            </div>
+          </li>
+          {% empty %}
+          <li class="list-group-item text-center text-muted py-4">
+            <i class="fas fa-book-open fa-2x mb-2 d-block"></i>
+            No courses yet. <a href="/courses/">Browse courses</a>
+          </li>
+          {% endfor %}
+        </ul>
+      </div>
+    </div>
+  </div>
+
+  <!-- Pending Assignments & Exams -->
+  <div class="col-lg-6">
+    <div class="card shadow-sm mb-4">
+      <div class="card-header bg-white d-flex justify-content-between">
+        <h6 class="mb-0 fw-bold"><i class="fas fa-tasks me-2"></i>Pending Assignments</h6>
+        <a href="/assignments/" class="btn btn-sm btn-outline-warning">View All</a>
+      </div>
+      <div class="card-body p-0">
+        <ul class="list-group list-group-flush">
+          {% for a in pending_assignments %}
+          <li class="list-group-item py-2">
+            <div class="d-flex justify-content-between align-items-center">
+              <div>
+                <div class="fw-semibold small">{{ a.title }}</div>
+                <small class="text-muted">{{ a.course.code }}</small>
+              </div>
+              <div class="text-end">
+                <small class="text-danger d-block">Due {{ a.due_date|date:"d M" }}</small>
+                <a href="/assignments/{{ a.pk }}/submit/" class="btn btn-xs btn-sm btn-outline-danger">Submit</a>
+              </div>
+            </div>
+          </li>
+          {% empty %}
+          <li class="list-group-item text-center text-muted py-3">All caught up! 🎉</li>
+          {% endfor %}
+        </ul>
+      </div>
+    </div>
+
+    <div class="card shadow-sm">
+      <div class="card-header bg-white">
+        <h6 class="mb-0 fw-bold"><i class="fas fa-file-alt me-2"></i>Upcoming Exams</h6>
+      </div>
+      <div class="card-body p-0">
+        <ul class="list-group list-group-flush">
+          {% for e in upcoming_exams %}
+          <li class="list-group-item py-2">
+            <div class="fw-semibold small">{{ e.title }}</div>
+            <small class="text-muted">{{ e.course.code }} &bull; {{ e.date|date:"d M Y H:i" }} &bull; {{ e.venue }}</small>
+          </li>
+          {% empty %}
+          <li class="list-group-item text-center text-muted py-3">No upcoming exams</li>
+          {% endfor %}
+        </ul>
+      </div>
+    </div>
+  </div>
+</div>
+
+<!-- AI Assistant Banner -->
+<div class="ai-banner mt-4">
+  <div class="ai-banner-icon"><i class="fas fa-robot"></i></div>
+  <div class="ai-banner-text">
+    <strong>SmartLearn AI is ready to help!</strong>
+    <p class="mb-0">Get personalized tutoring, quiz practice, and study insights powered by Claude AI.</p>
+  </div>
+  <a href="/ai/" class="btn btn-light btn-ai-cta">
+    <i class="fas fa-comments me-1"></i>Ask AI Tutor
+  </a>
+</div>
+
+<!-- Live Classes Banner -->
+{% load i18n %}
+<div class="ai-banner mt-3" style="background:linear-gradient(135deg,#7f1d1d,#ef4444)">
+  <div class="ai-banner-icon"><i class="fas fa-video"></i></div>
+  <div class="ai-banner-text">
+    <strong>Live Classes</strong>
+    <p class="mb-0">Join your lecturer's live video sessions and ask questions in real time.</p>
+  </div>
+  <a href="/live-classes/" class="btn btn-light btn-ai-cta">
+    <i class="fas fa-sign-in-alt me-1"></i>View Classes
+  </a>
+</div>
+{% endblock %}

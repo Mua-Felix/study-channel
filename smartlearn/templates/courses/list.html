@@ -1,0 +1,64 @@
+{% extends 'base/base.html' %}
+{% block title %}Course Catalogue{% endblock %}
+{% block content %}
+<div class="page-header d-flex justify-content-between align-items-start">
+  <div>
+    <h1><i class="fas fa-book me-2 text-primary"></i>Course Catalogue</h1>
+    <p class="text-muted">Browse and enroll in available courses</p>
+  </div>
+  {% if user.role == 'lecturer' or user.is_staff %}
+  <a href="/admin/courses/course/add/" class="btn btn-primary"><i class="fas fa-plus me-1"></i>Add Course</a>
+  {% endif %}
+</div>
+
+<div class="row mb-3">
+  <div class="col-md-6">
+    <input type="text" id="courseSearch" class="form-control" placeholder="Search courses..."/>
+  </div>
+</div>
+
+<div class="row g-4" id="courseGrid">
+  {% for course in courses %}
+  <div class="col-md-6 col-lg-4 course-item">
+    <div class="card h-100 shadow-sm" style="border-radius:16px;overflow:hidden">
+      <div style="height:8px;background:linear-gradient(90deg,#4f46e5,#8b5cf6)"></div>
+      <div class="card-body p-4">
+        <div class="d-flex justify-content-between align-items-start mb-2">
+          <span class="badge bg-primary">{{ course.code }}</span>
+          <span class="badge bg-light text-dark border">{{ course.credits }} Credits</span>
+        </div>
+        <h6 class="fw-bold mb-1">{{ course.title }}</h6>
+        <p class="text-muted small mb-3">{{ course.description|truncatechars:80 }}</p>
+        <div class="d-flex align-items-center gap-2 mb-3">
+          <div style="width:28px;height:28px;border-radius:50%;background:#eff6ff;display:flex;align-items:center;justify-content:center;font-size:.7rem;font-weight:700;color:#3b82f6">
+            {% if course.lecturer %}{{ course.lecturer.user.first_name|first|upper }}{% else %}?{% endif %}
+          </div>
+          <small class="text-muted">{% if course.lecturer %}{{ course.lecturer.user.get_full_name }}{% else %}TBA{% endif %}</small>
+        </div>
+        <div class="d-flex gap-2">
+          <a href="/courses/{{ course.code }}/" class="btn btn-outline-primary btn-sm flex-grow-1">View Details</a>
+          {% if user.role == 'student' %}
+          <a href="/courses/{{ course.code }}/enroll/" class="btn btn-primary btn-sm">Enroll</a>
+          {% endif %}
+        </div>
+      </div>
+    </div>
+  </div>
+  {% empty %}
+  <div class="col-12 text-center py-5 text-muted">
+    <i class="fas fa-book fa-3x mb-3 d-block"></i>
+    <h5>No courses available yet.</h5>
+  </div>
+  {% endfor %}
+</div>
+{% endblock %}
+{% block extra_js %}
+<script>
+document.getElementById('courseSearch').addEventListener('input', function() {
+  const q = this.value.toLowerCase();
+  document.querySelectorAll('.course-item').forEach(function(item) {
+    item.style.display = item.textContent.toLowerCase().includes(q) ? '' : 'none';
+  });
+});
+</script>
+{% endblock %}

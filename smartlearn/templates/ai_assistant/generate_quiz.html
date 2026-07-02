@@ -1,0 +1,66 @@
+{% extends 'base/base.html' %}
+{% block title %}AI Quiz Generator{% endblock %}
+{% block content %}
+<div class="page-header">
+  <h1><i class="fas fa-magic me-2 text-warning"></i>AI Quiz Generator</h1>
+  <p class="text-muted">Powered by Claude AI — generate multiple-choice quizzes instantly</p>
+</div>
+<div class="row justify-content-center">
+  <div class="col-lg-6">
+    <div class="card shadow-sm">
+      <div class="card-body p-4">
+        <form method="post" id="quizForm">
+          {% csrf_token %}
+          <div class="mb-3">
+            <label class="form-label fw-semibold">Course</label>
+            <select name="course_id" class="form-select" required>
+              <option value="">-- Select Course --</option>
+              {% for c in courses %}<option value="{{ c.pk }}">{{ c.code }} — {{ c.title }}</option>{% endfor %}
+            </select>
+          </div>
+          <div class="mb-3">
+            <label class="form-label fw-semibold">Topic / Subject</label>
+            <input type="text" name="topic" class="form-control" required placeholder="e.g. Variables and Data Types in Python"/>
+          </div>
+          <div class="row mb-3">
+            <div class="col-md-6">
+              <label class="form-label fw-semibold">Number of Questions</label>
+              <select name="num_questions" class="form-select">
+                <option value="3">3 Questions</option>
+                <option value="5" selected>5 Questions</option>
+                <option value="10">10 Questions</option>
+                <option value="15">15 Questions</option>
+              </select>
+            </div>
+            <div class="col-md-6">
+              <label class="form-label fw-semibold">Difficulty</label>
+              <select name="difficulty" class="form-select">
+                <option value="easy">Easy</option>
+                <option value="medium" selected>Medium</option>
+                <option value="hard">Hard</option>
+              </select>
+            </div>
+          </div>
+          <button type="submit" class="btn btn-warning btn-lg w-100" id="generateBtn">
+            <i class="fas fa-magic me-2"></i>Generate Quiz with AI
+          </button>
+        </form>
+      </div>
+    </div>
+    <div class="alert alert-info mt-3">
+      <i class="fas fa-robot me-2"></i>
+      <strong>Powered by Claude AI.</strong> Questions are automatically saved to your course's quiz section.
+      Make sure your <code>ANTHROPIC_API_KEY</code> is set in your <code>.env</code> file.
+    </div>
+  </div>
+</div>
+{% endblock %}
+{% block extra_js %}
+<script>
+document.getElementById('quizForm').addEventListener('submit', function() {
+  const btn = document.getElementById('generateBtn');
+  btn.innerHTML = '<i class="fas fa-spinner fa-spin me-2"></i>Generating with AI...';
+  btn.disabled = true;
+});
+</script>
+{% endblock %}

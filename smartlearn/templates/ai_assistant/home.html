@@ -1,0 +1,116 @@
+{% extends 'base/base.html' %}
+{% block title %}AI Assistant{% endblock %}
+
+{% block content %}
+<div class="page-header">
+  <h1><i class="fas fa-robot me-2 text-primary"></i>SmartLearn AI Assistant</h1>
+  <p class="text-muted">Powered by Claude AI — Your intelligent learning companion</p>
+</div>
+
+<!-- Feature Cards -->
+<div class="row g-4 mb-4">
+  <div class="col-md-6 col-lg-3">
+    <div class="card ai-feature-card h-100">
+      <div class="card-body text-center p-4">
+        <div class="ai-icon ai-icon-blue mb-3"><i class="fas fa-graduation-cap"></i></div>
+        <h6 class="fw-bold">AI Tutor</h6>
+        <p class="text-muted small">Get personalized help understanding any topic, concept or problem.</p>
+        <form method="post" action="/ai/start/">{% csrf_token %}
+          <input type="hidden" name="feature" value="tutor"/>
+          <input type="hidden" name="title" value="Tutoring Session"/>
+          <button type="submit" class="btn btn-primary btn-sm w-100">Start Tutoring</button>
+        </form>
+      </div>
+    </div>
+  </div>
+  <div class="col-md-6 col-lg-3">
+    <div class="card ai-feature-card h-100">
+      <div class="card-body text-center p-4">
+        <div class="ai-icon ai-icon-green mb-3"><i class="fas fa-brain"></i></div>
+        <h6 class="fw-bold">Progress Insights</h6>
+        <p class="text-muted small">Get AI analysis of your academic performance and study recommendations.</p>
+        <a href="/ai/progress/" class="btn btn-success btn-sm w-100">View Insights</a>
+      </div>
+    </div>
+  </div>
+  {% if user.role == 'lecturer' or user.is_staff %}
+  <div class="col-md-6 col-lg-3">
+    <div class="card ai-feature-card h-100">
+      <div class="card-body text-center p-4">
+        <div class="ai-icon ai-icon-orange mb-3"><i class="fas fa-magic"></i></div>
+        <h6 class="fw-bold">Quiz Generator</h6>
+        <p class="text-muted small">Instantly generate multiple-choice quizzes on any topic using AI.</p>
+        <a href="/ai/quiz/generate/" class="btn btn-warning btn-sm w-100">Generate Quiz</a>
+      </div>
+    </div>
+  </div>
+  <div class="col-md-6 col-lg-3">
+    <div class="card ai-feature-card h-100">
+      <div class="card-body text-center p-4">
+        <div class="ai-icon ai-icon-purple mb-3"><i class="fas fa-check-double"></i></div>
+        <h6 class="fw-bold">AI Grading</h6>
+        <p class="text-muted small">Let AI assist in grading student submissions with detailed feedback.</p>
+        <form method="post" action="/ai/start/">{% csrf_token %}
+          <input type="hidden" name="feature" value="grading"/>
+          <input type="hidden" name="title" value="AI Grading Assistant"/>
+          <button type="submit" class="btn btn-purple btn-sm w-100">Start Grading</button>
+        </form>
+      </div>
+    </div>
+  </div>
+  {% else %}
+  <div class="col-md-6 col-lg-3">
+    <div class="card ai-feature-card h-100">
+      <div class="card-body text-center p-4">
+        <div class="ai-icon ai-icon-orange mb-3"><i class="fas fa-question-circle"></i></div>
+        <h6 class="fw-bold">Practice Quiz</h6>
+        <p class="text-muted small">Practice with AI-generated quizzes tailored to your courses.</p>
+        <a href="/lms/" class="btn btn-warning btn-sm w-100">Go to LMS</a>
+      </div>
+    </div>
+  </div>
+  <div class="col-md-6 col-lg-3">
+    <div class="card ai-feature-card h-100">
+      <div class="card-body text-center p-4">
+        <div class="ai-icon ai-icon-purple mb-3"><i class="fas fa-lightbulb"></i></div>
+        <h6 class="fw-bold">Study Help</h6>
+        <p class="text-muted small">Ask for explanations, summaries, and study strategies.</p>
+        <form method="post" action="/ai/start/">{% csrf_token %}
+          <input type="hidden" name="feature" value="tutor"/>
+          <input type="hidden" name="title" value="Study Help"/>
+          <button type="submit" class="btn btn-secondary btn-sm w-100">Get Help</button>
+        </form>
+      </div>
+    </div>
+  </div>
+  {% endif %}
+</div>
+
+<!-- Recent Conversations -->
+{% if conversations %}
+<div class="card shadow-sm">
+  <div class="card-header bg-white"><h6 class="mb-0 fw-bold"><i class="fas fa-history me-2"></i>Recent Conversations</h6></div>
+  <div class="card-body p-0">
+    <ul class="list-group list-group-flush">
+      {% for conv in conversations %}
+      <li class="list-group-item">
+        <a href="/ai/chat/{{ conv.pk }}/" class="d-flex align-items-center text-decoration-none text-dark">
+          <div class="ai-icon-sm me-3">
+            {% if conv.feature == 'tutor' %}<i class="fas fa-graduation-cap text-primary"></i>
+            {% elif conv.feature == 'quiz_gen' %}<i class="fas fa-magic text-warning"></i>
+            {% elif conv.feature == 'grading' %}<i class="fas fa-check-double text-success"></i>
+            {% else %}<i class="fas fa-robot text-secondary"></i>{% endif %}
+          </div>
+          <div class="flex-grow-1">
+            <div class="fw-semibold">{{ conv.title }}</div>
+            <small class="text-muted">{{ conv.get_feature_display }} &bull; {{ conv.updated_at|date:"d M H:i" }}</small>
+          </div>
+          <i class="fas fa-chevron-right text-muted"></i>
+        </a>
+      </li>
+      {% endfor %}
+    </ul>
+  </div>
+</div>
+{% endif %}
+{% endblock %}

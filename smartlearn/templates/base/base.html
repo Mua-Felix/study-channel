@@ -1,0 +1,327 @@
+{% load i18n %}
+<!DOCTYPE html>
+<html lang="{{ LANGUAGE_CODE }}">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0"/>
+  <title>{% block title %}SmartLearn{% endblock %} | SmartLearn Cameroun</title>
+  <link href="https://cdn.jsdelivr.net/npm/bootstrap@5.3.2/dist/css/bootstrap.min.css" rel="stylesheet"/>
+  <link href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.5.0/css/all.min.css" rel="stylesheet"/>
+  <link href="https://fonts.googleapis.com/css2?family=Inter:wght@300;400;500;600;700&display=swap" rel="stylesheet"/>
+  {% load static %}
+  <link rel="stylesheet" href="{% static 'css/main.css' %}"/>
+  {% block extra_css %}{% endblock %}
+</head>
+<body>
+
+{% if user.is_authenticated %}
+<!-- Sidebar -->
+<div class="sidebar" id="sidebar">
+  <div class="sidebar-brand">
+    <div class="brand-logo"><i class="fas fa-graduation-cap"></i></div>
+    <div class="brand-text">
+      <span class="brand-name">SmartLearn</span>
+      <span class="brand-sub">Cameroun</span>
+    </div>
+  </div>
+
+  <div class="sidebar-user">
+    {% if user.profile_picture %}
+      <img src="{{ user.profile_picture.url }}" class="user-avatar" alt="Profile"/>
+    {% else %}
+      <div class="user-avatar-placeholder">{{ user.first_name|first|upper }}{{ user.last_name|first|upper }}</div>
+    {% endif %}
+    <div class="user-info">
+      <span class="user-name">{{ user.get_full_name|default:user.username }}</span>
+      <span class="user-role badge">{{ user.get_role_display }}</span>
+    </div>
+  </div>
+
+  <nav class="sidebar-nav">
+
+    <a href="/dashboard/" class="nav-item {% if request.path == '/dashboard/' %}active{% endif %}">
+      <i class="fas fa-home"></i><span>{% trans "Dashboard" %}</span>
+    </a>
+
+    {% if user.role == 'parent' %}
+    <a href="{% url 'parents:family_dashboard' %}" class="nav-item {% if 'family' in request.path %}active{% endif %}">
+      <i class="fas fa-users"></i><span>{% trans "Family Dashboard" %}</span>
+    </a>
+    <a href="{% url 'parents:add_child' %}" class="nav-item">
+      <i class="fas fa-user-plus"></i><span>{% trans "Add Child" %}</span>
+    </a>
+    <a href="{% url 'parents:messages' %}" class="nav-item">
+      <i class="fas fa-envelope"></i><span>{% trans "Messages" %}</span>
+    </a>
+    {% endif %}
+
+    {% if user.role == 'student' or user.role == 'admin' %}
+    <a href="/courses/" class="nav-item {% if 'courses' in request.path %}active{% endif %}">
+      <i class="fas fa-book"></i><span>{% trans "Courses" %}</span>
+    </a>
+    <a href="/live-classes/" class="nav-item {% if 'live-classes' in request.path %}active{% endif %}">
+      <i class="fas fa-video text-danger"></i><span>{% trans "Live Classes" %}</span>
+    </a>
+    <a href="/assignments/" class="nav-item {% if 'assignments' in request.path %}active{% endif %}">
+      <i class="fas fa-tasks"></i><span>{% trans "Assignments" %}</span>
+    </a>
+    <a href="/exams/" class="nav-item {% if 'exams' in request.path %}active{% endif %}">
+      <i class="fas fa-file-alt"></i><span>{% trans "Examinations" %}</span>
+    </a>
+    <a href="/marks/my/" class="nav-item {% if '/marks/my' in request.path %}active{% endif %}">
+      <i class="fas fa-star-half-alt"></i><span>{% trans "My Marks" %}</span>
+    </a>
+    <a href="/grading/my/" class="nav-item {% if 'grading' in request.path %}active{% endif %}">
+      <i class="fas fa-chart-bar"></i><span>{% trans "My Grades" %}</span>
+    </a>
+    <a href="/ai/progress/" class="nav-item {% if 'progress' in request.path %}active{% endif %}">
+      <i class="fas fa-brain"></i><span>{% trans "AI Insights" %}</span>
+    </a>
+    {% endif %}
+
+    {% if user.role == 'lecturer' or user.role == 'admin' %}
+    <a href="/courses/" class="nav-item {% if 'courses' in request.path %}active{% endif %}">
+      <i class="fas fa-chalkboard-teacher"></i><span>{% trans "My Courses" %}</span>
+    </a>
+    <a href="/live-classes/" class="nav-item {% if 'live-classes' in request.path %}active{% endif %}">
+      <i class="fas fa-video text-danger"></i><span>{% trans "Live Classes" %}</span>
+    </a>
+    <a href="/live-classes/schedule/" class="nav-item">
+      <i class="fas fa-calendar-plus"></i><span>{% trans "Schedule Class" %}</span>
+    </a>
+    <a href="/marks/" class="nav-item {% if request.path == '/marks/' or '/marks/' in request.path and '/marks/my' not in request.path %}active{% endif %}">
+      <i class="fas fa-clipboard-list"></i><span>{% trans "Enter Marks" %}</span>
+    </a>
+    <a href="/assignments/create/" class="nav-item">
+      <i class="fas fa-plus-circle"></i><span>{% trans "Create Assignment" %}</span>
+    </a>
+    <a href="/ai/quiz/generate/" class="nav-item {% if 'generate' in request.path %}active{% endif %}">
+      <i class="fas fa-magic"></i><span>{% trans "AI Quiz Gen" %}</span>
+    </a>
+    {% endif %}
+
+    {% if user.role == 'admin' or user.is_staff %}
+    <div class="nav-section-label">{% trans "Administration" %}</div>
+    <a href="/accounts/approvals/" class="nav-item {% if 'approvals' in request.path %}active{% endif %}">
+      <i class="fas fa-user-shield"></i><span>User Approvals</span>
+      {% if pending_approvals_count %}<span class="badge bg-danger ms-auto">{{ pending_approvals_count }}</span>{% endif %}
+    </a>
+    <a href="/students/list/" class="nav-item">
+      <i class="fas fa-user-graduate"></i><span>{% trans "Students" %}</span>
+    </a>
+    <a href="/lecturers/list/" class="nav-item">
+      <i class="fas fa-chalkboard-teacher"></i><span>{% trans "Lecturers" %}</span>
+    </a>
+    <a href="/finance/" class="nav-item {% if 'finance' in request.path %}active{% endif %}">
+      <i class="fas fa-money-bill-wave"></i><span>{% trans "Finance" %}</span>
+    </a>
+    <a href="/analytics/" class="nav-item {% if 'analytics' in request.path %}active{% endif %}">
+      <i class="fas fa-chart-line"></i><span>{% trans "Analytics" %}</span>
+    </a>
+    <a href="/admin/" class="nav-item">
+      <i class="fas fa-cog"></i><span>{% trans "Admin Panel" %}</span>
+    </a>
+    {% endif %}
+
+    <div class="nav-section-label">{% trans "Tools" %}</div>
+    <a href="/ai/" class="nav-item {% if request.path == '/ai/' %}active{% endif %}">
+      <i class="fas fa-robot"></i><span>{% trans "AI Assistant" %}</span>
+    </a>
+    <a href="/finance/" class="nav-item {% if 'finance' in request.path %}active{% endif %}">
+      <i class="fas fa-credit-card"></i><span>{% trans "Payments" %}</span>
+    </a>
+    <a href="/subscriptions/" class="nav-item {% if 'subscriptions' in request.path %}active{% endif %}">
+      <i class="fas fa-star"></i><span>{% trans "Subscription" %}</span>
+    </a>
+    <a href="/notifications/" class="nav-item {% if 'notifications' in request.path %}active{% endif %}">
+      <i class="fas fa-bell"></i><span>{% trans "Notifications" %}</span>
+    </a>
+
+  </nav>
+
+  <!-- Language Switcher in Sidebar -->
+  <div class="sidebar-lang">
+    <div class="lang-label">🌍 {% trans "Language" %}</div>
+    <div class="lang-buttons">
+      <form action="{% url 'set_language' %}" method="post" style="display:inline">
+        {% csrf_token %}
+        <input type="hidden" name="language" value="en"/>
+        <input type="hidden" name="next" value="{{ request.path }}"/>
+        <button type="submit" class="lang-btn {% if LANGUAGE_CODE == 'en' %}lang-active{% endif %}">
+          🇬🇧 EN
+        </button>
+      </form>
+      <form action="{% url 'set_language' %}" method="post" style="display:inline">
+        {% csrf_token %}
+        <input type="hidden" name="language" value="fr"/>
+        <input type="hidden" name="next" value="{{ request.path }}"/>
+        <button type="submit" class="lang-btn {% if LANGUAGE_CODE == 'fr' %}lang-active{% endif %}">
+          🇨🇲 FR
+        </button>
+      </form>
+    </div>
+  </div>
+
+</div>
+
+<!-- Sidebar overlay for mobile -->
+<div class="sidebar-overlay" id="sidebarOverlay"></div>
+
+<!-- Main content -->
+<div class="main-wrapper">
+  <!-- Top navbar -->
+  <nav class="topnav">
+    <button class="sidebar-toggle" id="sidebarToggle">
+      <i class="fas fa-bars"></i>
+    </button>
+
+    <!-- Language switcher in topnav (mobile-friendly) -->
+    <div class="topnav-lang d-none d-md-flex">
+      <form action="{% url 'set_language' %}" method="post" class="d-flex align-items-center gap-1">
+        {% csrf_token %}
+        <input type="hidden" name="next" value="{{ request.path }}"/>
+        <button type="submit" name="language" value="en"
+          class="topnav-lang-btn {% if LANGUAGE_CODE == 'en' %}active{% endif %}"
+          title="Switch to English">
+          🇬🇧 EN
+        </button>
+        <span class="text-muted small">|</span>
+        <button type="submit" name="language" value="fr"
+          class="topnav-lang-btn {% if LANGUAGE_CODE == 'fr' %}active{% endif %}"
+          title="Passer en Français">
+          🇨🇲 FR
+        </button>
+      </form>
+    </div>
+
+    <div class="topnav-right">
+      <!-- Notifications -->
+      <div class="dropdown">
+        <button class="topnav-btn" data-bs-toggle="dropdown">
+          <i class="fas fa-bell"></i>
+          {% if unread_notifications %}
+          <span class="notif-badge">{{ unread_notifications }}</span>
+          {% endif %}
+        </button>
+        <div class="dropdown-menu dropdown-menu-end notif-dropdown">
+          <h6 class="dropdown-header">
+            {% trans "Notifications" %}
+            {% if unread_notifications %}
+            <span class="badge bg-danger ms-1">{{ unread_notifications }}</span>
+            {% endif %}
+          </h6>
+          {% if site_announcements %}
+            {% for ann in site_announcements %}
+            <a class="dropdown-item" href="/notifications/">
+              <i class="fas fa-bullhorn text-primary me-2"></i>{{ ann.title|truncatechars:40 }}
+            </a>
+            {% endfor %}
+          {% else %}
+          <a class="dropdown-item text-muted" href="/notifications/">
+            <i class="fas fa-info-circle text-info me-2"></i>{% trans "No new notifications" %}
+          </a>
+          {% endif %}
+          <div class="dropdown-divider"></div>
+          <a class="dropdown-item text-center small text-primary" href="/notifications/">{% trans "View all notifications" %}</a>
+        </div>
+      </div>
+
+      <!-- User menu -->
+      <div class="dropdown">
+        <button class="topnav-user" data-bs-toggle="dropdown">
+          {% if user.profile_picture %}
+            <img src="{{ user.profile_picture.url }}" class="topnav-avatar"/>
+          {% else %}
+            <div class="topnav-avatar-text">{{ user.first_name|first|upper }}</div>
+          {% endif %}
+          <span class="d-none d-md-inline">{{ user.get_full_name|default:user.username }}</span>
+          <i class="fas fa-chevron-down ms-1 small"></i>
+        </button>
+        <ul class="dropdown-menu dropdown-menu-end">
+          <li><a class="dropdown-item" href="/accounts/profile/"><i class="fas fa-user me-2"></i>{% trans "Profile" %}</a></li>
+          <li><a class="dropdown-item" href="/subscriptions/"><i class="fas fa-star me-2"></i>{% trans "Subscription" %}</a></li>
+          <li><hr class="dropdown-divider"></li>
+          <!-- Mobile language switcher inside user menu -->
+          <li class="d-md-none">
+            <div class="dropdown-item d-flex align-items-center gap-2">
+              <span class="small text-muted">🌍</span>
+              <form action="{% url 'set_language' %}" method="post" class="d-inline">
+                {% csrf_token %}
+                <input type="hidden" name="next" value="{{ request.path }}"/>
+                <button type="submit" name="language" value="en" class="btn btn-sm {% if LANGUAGE_CODE == 'en' %}btn-primary{% else %}btn-outline-secondary{% endif %} py-0 px-2">EN</button>
+              </form>
+              <form action="{% url 'set_language' %}" method="post" class="d-inline">
+                {% csrf_token %}
+                <input type="hidden" name="next" value="{{ request.path }}"/>
+                <button type="submit" name="language" value="fr" class="btn btn-sm {% if LANGUAGE_CODE == 'fr' %}btn-primary{% else %}btn-outline-secondary{% endif %} py-0 px-2">FR</button>
+              </form>
+            </div>
+          </li>
+          <li><hr class="dropdown-divider d-md-none"></li>
+          <li><a class="dropdown-item text-danger" href="/accounts/logout/"><i class="fas fa-sign-out-alt me-2"></i>{% trans "Logout" %}</a></li>
+        </ul>
+      </div>
+    </div>
+  </nav>
+
+  <!-- Page content -->
+  <div class="page-content">
+{% else %}
+  <!-- Unauthenticated layout -->
+  <div class="auth-wrapper">
+    <!-- Language switcher on auth pages (top-right corner) -->
+    <div class="auth-lang-switcher">
+      <form action="{% url 'set_language' %}" method="post" class="d-inline">
+        {% csrf_token %}
+        <input type="hidden" name="next" value="{{ request.path }}"/>
+        <button type="submit" name="language" value="en"
+          class="auth-lang-btn {% if LANGUAGE_CODE == 'en' %}active{% endif %}">
+          🇬🇧 English
+        </button>
+      </form>
+      <span class="text-muted mx-1">|</span>
+      <form action="{% url 'set_language' %}" method="post" class="d-inline">
+        {% csrf_token %}
+        <input type="hidden" name="next" value="{{ request.path }}"/>
+        <button type="submit" name="language" value="fr"
+          class="auth-lang-btn {% if LANGUAGE_CODE == 'fr' %}active{% endif %}">
+          🇨🇲 Français
+        </button>
+      </form>
+    </div>
+{% endif %}
+
+  {% if messages %}
+    {% if user.is_authenticated %}
+      <div class="messages-container">
+        {% for msg in messages %}
+          <div class="alert alert-{{ msg.tags|default:'info' }} alert-dismissible fade show" role="alert">
+            {{ msg }}
+            <button type="button" class="btn-close" data-bs-dismiss="alert"></button>
+          </div>
+        {% endfor %}
+      </div>
+    {% else %}
+      <div class="position-fixed top-0 end-0 p-3" style="z-index:9999;margin-top:50px">
+        {% for msg in messages %}
+          <div class="alert alert-{{ msg.tags|default:'info' }} alert-dismissible fade show shadow">
+            {{ msg }}<button type="button" class="btn-close" data-bs-dismiss="alert"></button>
+          </div>
+        {% endfor %}
+      </div>
+    {% endif %}
+  {% endif %}
+
+  {% block content %}{% endblock %}
+{% if user.is_authenticated %}
+  </div>
+</div>
+{% else %}
+</div>
+{% endif %}
+
+<script src="https://cdn.jsdelivr.net/npm/bootstrap@5.3.2/dist/js/bootstrap.bundle.min.js"></script>
+<script src="{% static 'js/main.js' %}"></script>
+{% block extra_js %}{% endblock %}
+</body>
+</html>

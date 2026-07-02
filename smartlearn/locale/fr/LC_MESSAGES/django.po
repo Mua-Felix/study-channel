@@ -1,0 +1,452 @@
+# French translations for SmartLearn
+# Cameroon E-Learning Platform
+# Translators: SmartLearn Team
+msgid ""
+msgstr ""
+"Project-Id-Version: SmartLearn 1.0\n"
+"Report-Msgid-Bugs-To: admin@smartlearn.cm\n"
+"Language: fr\n"
+"Language-Team: French (Cameroon)\n"
+"MIME-Version: 1.0\n"
+"Content-Type: text/plain; charset=UTF-8\n"
+"Content-Transfer-Encoding: 8bit\n"
+"Plural-Forms: nplurals=2; plural=(n > 1);\n"
+
+# ── Navigation ────────────────────────────────────────────────────────────────
+msgid "Dashboard"
+msgstr "Tableau de bord"
+
+msgid "Courses"
+msgstr "Cours"
+
+msgid "Assignments"
+msgstr "Devoirs"
+
+msgid "Examinations"
+msgstr "Examens"
+
+msgid "My Grades"
+msgstr "Mes Notes"
+
+msgid "AI Insights"
+msgstr "Analyse IA"
+
+msgid "My Courses"
+msgstr "Mes Cours"
+
+msgid "Create Assignment"
+msgstr "Créer un Devoir"
+
+msgid "AI Quiz Gen"
+msgstr "Générateur de Quiz IA"
+
+msgid "Administration"
+msgstr "Administration"
+
+msgid "Students"
+msgstr "Étudiants"
+
+msgid "Lecturers"
+msgstr "Enseignants"
+
+msgid "Finance"
+msgstr "Finance"
+
+msgid "Analytics"
+msgstr "Analytique"
+
+msgid "Admin Panel"
+msgstr "Panneau Admin"
+
+msgid "Tools"
+msgstr "Outils"
+
+msgid "AI Assistant"
+msgstr "Assistant IA"
+
+msgid "Payments"
+msgstr "Paiements"
+
+msgid "Subscription"
+msgstr "Abonnement"
+
+msgid "Notifications"
+msgstr "Notifications"
+
+msgid "Profile"
+msgstr "Profil"
+
+msgid "Logout"
+msgstr "Déconnexion"
+
+msgid "Family Dashboard"
+msgstr "Tableau de bord familial"
+
+msgid "Add Child"
+msgstr "Ajouter un enfant"
+
+msgid "Messages"
+msgstr "Messages"
+
+# ── Auth pages ────────────────────────────────────────────────────────────────
+msgid "Welcome Back"
+msgstr "Bon retour"
+
+msgid "Sign in to your SmartLearn account"
+msgstr "Connectez-vous à votre compte SmartLearn"
+
+msgid "Username"
+msgstr "Nom d'utilisateur"
+
+msgid "Password"
+msgstr "Mot de passe"
+
+msgid "Remember me"
+msgstr "Se souvenir de moi"
+
+msgid "Forgot password?"
+msgstr "Mot de passe oublié ?"
+
+msgid "Sign In"
+msgstr "Se connecter"
+
+msgid "Don't have an account?"
+msgstr "Pas encore de compte ?"
+
+msgid "Register here"
+msgstr "S'inscrire ici"
+
+msgid "Create Account"
+msgstr "Créer un compte"
+
+msgid "Join thousands of learners in Cameroon"
+msgstr "Rejoignez des milliers d'apprenants au Cameroun"
+
+msgid "First Name"
+msgstr "Prénom"
+
+msgid "Last Name"
+msgstr "Nom de famille"
+
+msgid "Email Address"
+msgstr "Adresse e-mail"
+
+msgid "Phone Number"
+msgstr "Numéro de téléphone"
+
+msgid "I am a..."
+msgstr "Je suis..."
+
+msgid "Confirm Password"
+msgstr "Confirmer le mot de passe"
+
+msgid "Create My Account"
+msgstr "Créer mon compte"
+
+msgid "Already have an account?"
+msgstr "Vous avez déjà un compte ?"
+
+msgid "Sign in here"
+msgstr "Se connecter ici"
+
+# ── Roles ─────────────────────────────────────────────────────────────────────
+msgid "Administrator"
+msgstr "Administrateur"
+
+msgid "Student"
+msgstr "Étudiant"
+
+msgid "Lecturer"
+msgstr "Enseignant"
+
+msgid "Parent"
+msgstr "Parent"
+
+# ── Dashboard ─────────────────────────────────────────────────────────────────
+msgid "Total Students"
+msgstr "Total Étudiants"
+
+msgid "Active Courses"
+msgstr "Cours Actifs"
+
+msgid "Revenue (FCFA)"
+msgstr "Revenus (FCFA)"
+
+msgid "Enrolled Courses"
+msgstr "Cours inscrits"
+
+msgid "Submissions Done"
+msgstr "Devoirs soumis"
+
+msgid "Attendance Rate"
+msgstr "Taux de présence"
+
+msgid "Upcoming Exams"
+msgstr "Examens à venir"
+
+msgid "Pending Assignments"
+msgstr "Devoirs en attente"
+
+msgid "All caught up!"
+msgstr "Tout est à jour !"
+
+msgid "Browse More"
+msgstr "Voir plus"
+
+msgid "Continue"
+msgstr "Continuer"
+
+msgid "View Details"
+msgstr "Voir les détails"
+
+msgid "Enroll Now"
+msgstr "S'inscrire maintenant"
+
+msgid "Enrolled"
+msgstr "Inscrit"
+
+# ── Courses ───────────────────────────────────────────────────────────────────
+msgid "Course Catalogue"
+msgstr "Catalogue des cours"
+
+msgid "Browse and enroll in available courses"
+msgstr "Parcourez et inscrivez-vous aux cours disponibles"
+
+msgid "Search courses..."
+msgstr "Rechercher des cours..."
+
+msgid "credits"
+msgstr "crédits"
+
+# ── Assignments ───────────────────────────────────────────────────────────────
+msgid "Due Date"
+msgstr "Date limite"
+
+msgid "Total Marks"
+msgstr "Note totale"
+
+msgid "Submit Assignment"
+msgstr "Soumettre le devoir"
+
+msgid "Upload Your Work"
+msgstr "Téléverser votre travail"
+
+msgid "Overdue"
+msgstr "En retard"
+
+msgid "Open"
+msgstr "Ouvert"
+
+msgid "Submit"
+msgstr "Soumettre"
+
+# ── Grades ────────────────────────────────────────────────────────────────────
+msgid "Excellent"
+msgstr "Excellent"
+
+msgid "Good"
+msgstr "Bien"
+
+msgid "Average"
+msgstr "Moyen"
+
+msgid "Below Average"
+msgstr "Insuffisant"
+
+msgid "Fail"
+msgstr "Échec"
+
+msgid "Grade"
+msgstr "Note"
+
+msgid "Semester"
+msgstr "Semestre"
+
+msgid "Academic Year"
+msgstr "Année académique"
+
+# ── Finance ───────────────────────────────────────────────────────────────────
+msgid "Make a Payment"
+msgstr "Effectuer un paiement"
+
+msgid "Select Fee to Pay"
+msgstr "Sélectionner la redevance"
+
+msgid "Payment Method"
+msgstr "Mode de paiement"
+
+msgid "Mobile Money Number"
+msgstr "Numéro Mobile Money"
+
+msgid "Proceed to Pay"
+msgstr "Procéder au paiement"
+
+msgid "Payment Receipt"
+msgstr "Reçu de paiement"
+
+msgid "Completed"
+msgstr "Complété"
+
+msgid "Pending"
+msgstr "En attente"
+
+msgid "Failed"
+msgstr "Échoué"
+
+# ── Family Dashboard ──────────────────────────────────────────────────────────
+msgid "Family Dashboard"
+msgstr "Tableau de bord familial"
+
+msgid "children linked"
+msgstr "enfant(s) lié(s)"
+
+msgid "Family Average Score"
+msgstr "Moyenne familiale"
+
+msgid "Overdue Tasks"
+msgstr "Tâches en retard"
+
+msgid "Full Report"
+msgstr "Rapport complet"
+
+msgid "Needs Attention"
+msgstr "Attention requise"
+
+msgid "Good Standing"
+msgstr "Bonne situation"
+
+msgid "Link a Child to Your Account"
+msgstr "Lier un enfant à votre compte"
+
+msgid "Student ID"
+msgstr "Numéro étudiant"
+
+msgid "Your Relationship to this Student"
+msgstr "Votre lien avec cet étudiant"
+
+msgid "Father"
+msgstr "Père"
+
+msgid "Mother"
+msgstr "Mère"
+
+msgid "Legal Guardian"
+msgstr "Tuteur légal"
+
+msgid "Uncle"
+msgstr "Oncle"
+
+msgid "Aunt"
+msgstr "Tante"
+
+msgid "Sibling"
+msgstr "Frère/Sœur"
+
+msgid "Other"
+msgstr "Autre"
+
+# ── AI Assistant ──────────────────────────────────────────────────────────────
+msgid "AI Assistant"
+msgstr "Assistant IA"
+
+msgid "AI Tutor"
+msgstr "Tuteur IA"
+
+msgid "Quiz Generator"
+msgstr "Générateur de Quiz"
+
+msgid "Progress Insights"
+msgstr "Analyse de progression"
+
+msgid "AI Grading"
+msgstr "Notation IA"
+
+msgid "Ask AI Tutor"
+msgstr "Demander au tuteur IA"
+
+msgid "Generate Quiz with AI"
+msgstr "Générer un quiz avec l'IA"
+
+msgid "AI is thinking..."
+msgstr "L'IA réfléchit..."
+
+msgid "Ask me anything..."
+msgstr "Posez-moi n'importe quelle question..."
+
+# ── Attendance ────────────────────────────────────────────────────────────────
+msgid "Take Attendance"
+msgstr "Prendre les présences"
+
+msgid "Present"
+msgstr "Présent"
+
+msgid "Absent"
+msgstr "Absent"
+
+msgid "Late"
+msgstr "En retard"
+
+msgid "Excused"
+msgstr "Excusé"
+
+msgid "Save Attendance"
+msgstr "Enregistrer les présences"
+
+msgid "All Present"
+msgstr "Tous présents"
+
+msgid "All Absent"
+msgstr "Tous absents"
+
+# ── Notifications ─────────────────────────────────────────────────────────────
+msgid "No new notifications"
+msgstr "Pas de nouvelles notifications"
+
+msgid "View all notifications"
+msgstr "Voir toutes les notifications"
+
+# ── General ───────────────────────────────────────────────────────────────────
+msgid "Save Changes"
+msgstr "Enregistrer les modifications"
+
+msgid "Cancel"
+msgstr "Annuler"
+
+msgid "Delete"
+msgstr "Supprimer"
+
+msgid "Edit"
+msgstr "Modifier"
+
+msgid "View"
+msgstr "Voir"
+
+msgid "Back"
+msgstr "Retour"
+
+msgid "Search"
+msgstr "Rechercher"
+
+msgid "No results found."
+msgstr "Aucun résultat trouvé."
+
+msgid "Access denied."
+msgstr "Accès refusé."
+
+msgid "Profile updated successfully!"
+msgstr "Profil mis à jour avec succès !"
+
+msgid "Cameroon's Premier E-Learning Platform"
+msgstr "La première plateforme d'apprentissage en ligne du Cameroun"
+
+msgid "Secured by SmartLearn"
+msgstr "Sécurisé par SmartLearn"
+
+msgid "Good morning"
+msgstr "Bonjour"
+
+msgid "Good afternoon"
+msgstr "Bon après-midi"
+
+msgid "Good evening"
+msgstr "Bonsoir"

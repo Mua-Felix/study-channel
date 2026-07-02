@@ -1,0 +1,110 @@
+================================================================
+   SmartLearn - HOW TO RUN (Read this if INSTALL.bat fails)
+================================================================
+
+WHY INSTALL.bat CLOSES IMMEDIATELY:
+-------------------------------------
+Windows sometimes blocks .bat files for security reasons.
+Here are 3 different ways to run it. Try them in order.
+
+
+METHOD 1 - Right-click as Administrator (try this first)
+---------------------------------------------------------
+1. Find INSTALL.bat in the smartlearn folder
+2. RIGHT-CLICK on it (do not double-click)
+3. Click "Run as administrator"
+4. If Windows asks "Do you want to allow..." click YES
+5. The black window should stay open now
+
+
+METHOD 2 - Open PowerShell manually (if Method 1 fails)
+---------------------------------------------------------
+1. Click the Windows Start button (bottom left of screen)
+2. Type:  PowerShell
+3. RIGHT-CLICK on "Windows PowerShell"
+4. Click "Run as administrator"
+5. In the black/blue window that opens, type this:
+   cd Desktop\smartlearn
+   (press Enter)
+   
+   If your folder is not on Desktop, use the correct path:
+   cd C:\Users\YourName\Downloads\smartlearn
+   (press Enter)
+
+6. Now type:
+   Set-ExecutionPolicy -ExecutionPolicy Bypass -Scope Process
+   (press Enter, then type Y and press Enter)
+
+7. Now type:
+   .\INSTALL.bat
+   (press Enter)
+
+8. It should start running now
+
+
+METHOD 3 - PowerShell script (if both above fail)
+---------------------------------------------------
+1. Open PowerShell as administrator (see step 1-4 above)
+2. Navigate to the smartlearn folder (see step 5 above)
+3. Type:
+   Set-ExecutionPolicy -ExecutionPolicy Bypass -Scope Process
+   (press Enter, type Y, press Enter)
+4. Type:
+   python -m pip install django python-decouple dj-database-url psycopg2-binary Pillow whitenoise channels openpyxl anthropic requests
+   (press Enter - wait 3-5 minutes)
+5. Type:
+   python manage.py migrate --run-syncdb
+   (press Enter)
+6. Type:
+   python setup.py
+   (press Enter)
+7. Type:
+   python manage.py runserver
+   (press Enter)
+8. Open browser and go to: http://127.0.0.1:8000
+
+
+METHOD 4 - Using VS Code terminal (easiest if VS Code installed)
+-----------------------------------------------------------------
+1. Open VS Code
+2. Click File > Open Folder
+3. Select the smartlearn folder
+4. Click Terminal > New Terminal (at the top menu)
+5. In the terminal at the bottom, type:
+   python -m venv venv
+   (press Enter)
+6. Type:
+   venv\Scripts\activate
+   (press Enter - you should see (venv) appear)
+7. Type:
+   pip install django python-decouple dj-database-url psycopg2-binary Pillow whitenoise channels openpyxl anthropic requests
+   (press Enter - wait 3-5 minutes)
+8. Type:
+   python manage.py migrate
+   (press Enter)
+9. Type:
+   python setup.py
+   (press Enter)
+10. Type:
+    python manage.py runserver
+    (press Enter)
+11. Open browser: http://127.0.0.1:8000
+
+
+EVERY DAY AFTER SETUP:
+-----------------------
+Open VS Code terminal in the smartlearn folder and type:
+   venv\Scripts\activate
+   python manage.py runserver
+
+Then open browser: http://127.0.0.1:8000
+
+
+LOGIN DETAILS:
+--------------
+Admin:    username=admin          password=Admin@2024!
+Student:  username=felix_student  password=Student@2024!
+Lecturer: username=prof_ndongo    password=Lecturer@2024!
+Parent:   username=parent_mbeki   password=Parent@2024!
+
+================================================================

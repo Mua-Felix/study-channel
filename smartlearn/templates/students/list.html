@@ -1,0 +1,41 @@
+{% extends 'base/base.html' %}
+{% block title %}All Students{% endblock %}
+{% block content %}
+<div class="page-header d-flex justify-content-between align-items-start">
+  <div><h1><i class="fas fa-user-graduate me-2 text-primary"></i>All Students</h1><p class="text-muted">{{ students.count }} active students</p></div>
+</div>
+<div class="mb-3"><input type="text" id="searchInput" class="form-control" placeholder="Search by name, ID, department..."/></div>
+<div class="card shadow-sm">
+  <div class="card-body p-0">
+    <div class="table-responsive">
+      <table class="table table-hover mb-0" id="studentTable">
+        <thead class="table-light"><tr><th>Student ID</th><th>Name</th><th>Department</th><th>Level</th><th>GPA</th><th>Actions</th></tr></thead>
+        <tbody>
+          {% for s in students %}
+          <tr>
+            <td><code>{{ s.student_id }}</code></td>
+            <td class="fw-semibold">{{ s.user.get_full_name }}</td>
+            <td>{{ s.department|default:"—" }}</td>
+            <td><span class="badge bg-secondary">{{ s.level|default:"—" }}</span></td>
+            <td>{{ s.gpa|default:"—" }}</td>
+            <td><a href="/students/{{ s.student_id }}/" class="btn btn-sm btn-outline-primary">View Profile</a></td>
+          </tr>
+          {% empty %}
+          <tr><td colspan="6" class="text-center text-muted py-4">No students found.</td></tr>
+          {% endfor %}
+        </tbody>
+      </table>
+    </div>
+  </div>
+</div>
+{% endblock %}
+{% block extra_js %}
+<script>
+document.getElementById('searchInput').addEventListener('input', function() {
+  const q = this.value.toLowerCase();
+  document.querySelectorAll('#studentTable tbody tr').forEach(function(row) {
+    row.style.display = row.textContent.toLowerCase().includes(q) ? '' : 'none';
+  });
+});
+</script>
+{% endblock %}

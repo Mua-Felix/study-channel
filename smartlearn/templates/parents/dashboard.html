@@ -1,0 +1,59 @@
+{% extends 'base/base.html' %}
+{% block title %}Parent Dashboard{% endblock %}
+
+{% block content %}
+<div class="page-header">
+  <h1>{{ greeting }}</h1>
+  <p class="text-muted">Parent Portal &nbsp;|&nbsp; {{ children_data|length }} child(ren) linked</p>
+</div>
+
+{% for item in children_data %}
+<div class="card shadow-sm mb-4">
+  <div class="card-header bg-white">
+    <h6 class="mb-0 fw-bold">
+      <i class="fas fa-user-graduate me-2 text-primary"></i>
+      {{ item.profile.user.get_full_name }} &nbsp;
+      <span class="badge bg-secondary">{{ item.profile.student_id }}</span>
+    </h6>
+  </div>
+  <div class="card-body">
+    <div class="row g-3">
+      <div class="col-md-4">
+        <div class="stat-card stat-blue">
+          <div class="stat-icon"><i class="fas fa-book"></i></div>
+          <div class="stat-info"><div class="stat-value">{{ item.enrollments }}</div><div class="stat-label">Enrolled Courses</div></div>
+        </div>
+      </div>
+      <div class="col-md-4">
+        <div class="stat-card stat-green">
+          <div class="stat-icon"><i class="fas fa-user-check"></i></div>
+          <div class="stat-info"><div class="stat-value">{{ item.attendance_rate }}%</div><div class="stat-label">Attendance</div></div>
+        </div>
+      </div>
+      <div class="col-md-4">
+        <div class="stat-card stat-orange">
+          <div class="stat-icon"><i class="fas fa-star"></i></div>
+          <div class="stat-info"><div class="stat-value">{{ item.profile.gpa|default:"—" }}</div><div class="stat-label">GPA</div></div>
+        </div>
+      </div>
+    </div>
+    <div class="mt-3 d-flex gap-2">
+      <a href="/students/{{ item.profile.student_id }}/" class="btn btn-outline-primary btn-sm">
+        <i class="fas fa-eye me-1"></i>View Full Profile
+      </a>
+      <a href="/grading/my/" class="btn btn-outline-success btn-sm">
+        <i class="fas fa-chart-bar me-1"></i>View Grades
+      </a>
+    </div>
+  </div>
+</div>
+{% empty %}
+<div class="card shadow-sm">
+  <div class="card-body text-center py-5">
+    <i class="fas fa-users fa-3x text-muted mb-3"></i>
+    <h5>No Children Linked Yet</h5>
+    <p class="text-muted">Contact administration to link your child's account to your profile.</p>
+  </div>
+</div>
+{% endfor %}
+{% endblock %}

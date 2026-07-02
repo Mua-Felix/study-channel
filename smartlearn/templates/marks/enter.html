@@ -1,0 +1,177 @@
+{% extends 'base/base.html' %}
+{% block title %}Enter Marks — {{ course.code }}{% endblock %}
+{% block content %}
+<div class="page-header">
+  <a href="{% url 'marks:dashboard' %}" class="btn btn-outline-secondary btn-sm mb-3">
+    <i class="fas fa-arrow-left me-1"></i>Back
+  </a>
+  <h1><i class="fas fa-edit me-2 text-primary"></i>Enter Marks — {{ course.code }}</h1>
+  <p class="text-muted">{{ course.title }} &bull; {{ enrollments.count }} students enrolled</p>
+</div>
+
+<!-- Filter bar -->
+<div class="card shadow-sm mb-4">
+  <div class="card-body">
+    <form method="get" class="row g-3 align-items-end">
+      <div class="col-md-4">
+        <label class="form-label fw-semibold small">Mark Type</label>
+        <select name="mark_type" class="form-select" onchange="this.form.submit()">
+          {% for val, label in mark_types %}
+          <option value="{{ val }}" {% if val == selected_type %}selected{% endif %}>{{ label }}</option>
+          {% endfor %}
+        </select>
+      </div>
+      <div class="col-md-3">
+        <label class="form-label fw-semibold small">Semester</label>
+        <select name="semester" class="form-select" onchange="this.form.submit()">
+          {% for s in semesters %}
+          <option value="{{ s }}" {% if s == semester %}selected{% endif %}>{{ s }}</option>
+          {% endfor %}
+        </select>
+      </div>
+      <div class="col-md-3">
+        <label class="form-label fw-semibold small">Academic Year</label>
+        <input type="text" class="form-control" value="{{ academic_year }}" readonly/>
+      </div>
+      <div class="col-md-2">
+        <a href="{% url 'marks:template' course.code %}?mark_type={{ selected_type }}"
+           class="btn btn-outline-success w-100">
+          <i class="fas fa-download me-1"></i>Template
+        </a>
+      </div>
+    </form>
+  </div>
+</div>
+
+<!-- Marks entry form -->
+<form method="post">
+  {% csrf_token %}
+  <input type="hidden" name="mark_type" value="{{ selected_type }}"/>
+  <input type="hidden" name="semester" value="{{ semester }}"/>
+
+  <div class="card shadow-sm">
+    <div class="card-header bg-white d-flex justify-content-between align-items-center">
+      <span class="fw-bold">
+        <i class="fas fa-list me-2"></i>
+        {% for val, label in mark_types %}{% if val == selected_type %}{{ label }}{% endif %}{% endfor %}
+        — {{ semester }}
+      </span>
+      <div class="d-flex gap-2">
+        <button type="button" class="btn btn-sm btn-outline-secondary" onclick="fillAll(0)">Set All 0</button>
+        <button type="button" class="btn btn-sm btn-outline-secondary" onclick="fillAll(20)">Set All 20</button>
+        <button type="submit" class="btn btn-sm btn-primary">
+          <i class="fas fa-save me-1"></i>Save All Marks
+        </button>
+      </div>
+    </div>
+    <div class="card-body p-0">
+      <div class="table-responsive">
+        <table class="table table-hover mb-0" id="marksTable">
+          <thead class="table-light">
+            <tr>
+              <th>#</th>
+              <th>Student ID</th>
+              <th>Full Name</th>
+              <th>Level</th>
+              <th style="width:130px">Score /20</th>
+              <th>Remarks</th>
+              <th>Grade</th>
+            </tr>
+          </thead>
+          <tbody>
+            {% for enrollment in enrollments %}
+            {% with student=enrollment.student existing_mark=existing|default:'' %}
+            <tr>
+              <td class="text-muted small">{{ forloop.counter }}</td>
+              <td><code class="small">{{ student.student_id }}</code></td>
+              <td class="fw-semibold">{{ student.user.get_full_name }}</td>
+              <td><span class="badge bg-secondary">{{ student.level|default:"—" }}</span></td>
+              <td>
+                <input type="number"
+                       name="score_{{ student.id }}"
+                       class="form-control form-control-sm score-input"
+                       min="0" max="20" step="0.5"
+                       placeholder="0–20"
+                       value="{{ existing.student.id|default:'' }}"
+                       id="score_{{ student.id }}"
+                       onchange="updateGrade(this)"
+                       style="width:110px"/>
+              </td>
+              <td>
+                <input type="text"
+                       name="remarks_{{ student.id }}"
+                       class="form-control form-control-sm"
+                       placeholder="Optional"
+                       style="min-width:150px"/>
+              </td>
+              <td>
+                <span class="badge grade-badge" id="grade_{{ student.id }}">—</span>
+              </td>
+            </tr>
+            {% endwith %}
+            {% empty %}
+            <tr>
+              <td colspan="7" class="text-center text-muted py-4">No students enrolled in this course.</td>
+            </tr>
+            {% endfor %}
+          </tbody>
+        </table>
+      </div>
+    </div>
+    <div class="card-footer bg-white d-flex justify-content-between align-items-center">
+      <small class="text-muted">Scores must be 0–20 (Cameroonian scale). Leave blank to skip a student.</small>
+      <button type="submit" class="btn btn-primary">
+        <i class="fas fa-save me-2"></i>Save All Marks
+      </button>
+    </div>
+  </div>
+</form>
+
+<div class="alert alert-info mt-3">
+  <i class="fas fa-info-circle me-2"></i>
+  <strong>Tip:</strong> Download the <a href="{% url 'marks:template' course.code %}?mark_type={{ selected_type }}" class="alert-link">Excel template</a>,
+  fill in scores, then <a href="{% url 'marks:upload' course.code %}" class="alert-link">upload it</a> for faster bulk entry.
+</div>
+{% endblock %}
+
+{% block extra_js %}
+<script>
+// Load existing marks from context
+const existingMarks = {
+  {% for sid, mark in existing.items %}
+  "{{ sid }}": { score: "{{ mark.score }}", remarks: "{{ mark.remarks }}" },
+  {% endfor %}
+};
+
+// Pre-fill existing marks on load
+document.addEventListener('DOMContentLoaded', function() {
+  Object.entries(existingMarks).forEach(([sid, data]) => {
+    const input = document.getElementById(`score_${sid}`);
+    if (input) {
+      input.value = data.score;
+      updateGrade(input);
+    }
+  });
+});
+
+function updateGrade(input) {
+  const sid = input.id.replace('score_', '');
+  const badge = document.getElementById(`grade_${sid}`);
+  if (!badge) return;
+  const score = parseFloat(input.value);
+  if (isNaN(score)) { badge.textContent = '—'; badge.className = 'badge bg-secondary grade-badge'; return; }
+  if (score >= 16) { badge.textContent = 'A'; badge.className = 'badge bg-success grade-badge'; }
+  else if (score >= 14) { badge.textContent = 'B'; badge.className = 'badge bg-primary grade-badge'; }
+  else if (score >= 12) { badge.textContent = 'C'; badge.className = 'badge bg-warning text-dark grade-badge'; }
+  else if (score >= 10) { badge.textContent = 'D'; badge.className = 'badge bg-orange grade-badge'; }
+  else { badge.textContent = 'F'; badge.className = 'badge bg-danger grade-badge'; }
+}
+
+function fillAll(value) {
+  document.querySelectorAll('.score-input').forEach(input => {
+    input.value = value;
+    updateGrade(input);
+  });
+}
+</script>
+{% endblock %}

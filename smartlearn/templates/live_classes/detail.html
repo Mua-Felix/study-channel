@@ -1,0 +1,201 @@
+{% extends 'base/base.html' %}
+{% block title %}{{ live_class.title }}{% endblock %}
+{% block content %}
+<div class="page-header">
+  <a href="{% url 'live_classes:list' %}" class="btn btn-outline-secondary btn-sm mb-3">
+    <i class="fas fa-arrow-left me-1"></i>Back to Classes
+  </a>
+  <div class="d-flex align-items-start justify-content-between flex-wrap gap-2">
+    <div>
+      <h1>{{ live_class.title }}</h1>
+      <p class="text-muted">
+        <i class="fas fa-book me-1"></i>{{ live_class.course.code }} — {{ live_class.course.title }}
+        &bull; <i class="fas fa-chalkboard-teacher me-1"></i>{{ live_class.host.get_full_name }}
+      </p>
+    </div>
+    <span class="badge fs-6 px-3 py-2 rounded-pill bg-{% if live_class.status == 'live' %}danger{% elif live_class.status == 'scheduled' %}primary{% elif live_class.status == 'ended' %}success{% else %}secondary{% endif %}">
+      {% if live_class.status == 'live' %}<i class="fas fa-circle fa-pulse me-1"></i>{% endif %}
+      {{ live_class.get_status_display }}
+    </span>
+  </div>
+</div>
+
+<div class="row g-4">
+  <div class="col-lg-8">
+
+    <!-- Class info card -->
+    <div class="card shadow-sm mb-4">
+      <div class="card-header bg-white fw-bold"><i class="fas fa-info-circle me-2 text-primary"></i>Class Details</div>
+      <div class="card-body">
+        {% if live_class.description %}<p class="mb-3 text-muted">{{ live_class.description }}</p>{% endif %}
+        <div class="row g-3 mb-3">
+          <div class="col-md-4">
+            <div class="text-muted small mb-1">Scheduled</div>
+            <strong>{{ live_class.scheduled_at|date:"d M Y \a\t H:i" }}</strong>
+          </div>
+          {% if live_class.started_at %}
+          <div class="col-md-4">
+            <div class="text-muted small mb-1">Started</div>
+            <strong>{{ live_class.started_at|date:"H:i" }}</strong>
+          </div>
+          {% endif %}
+          {% if live_class.ended_at %}
+          <div class="col-md-4">
+            <div class="text-muted small mb-1">Ended</div>
+            <strong>{{ live_class.ended_at|date:"H:i" }}</strong>
+          </div>
+          {% endif %}
+          <div class="col-md-4">
+            <div class="text-muted small mb-1">Max Participants</div>
+            <strong>{{ live_class.max_participants }}</strong>
+          </div>
+        </div>
+
+        <!-- Features -->
+        <div class="d-flex gap-2 flex-wrap mb-4">
+          {% if live_class.allow_chat %}<span class="badge bg-primary"><i class="fas fa-comments me-1"></i>Live Chat</span>{% endif %}
+          {% if live_class.allow_hand_raise %}<span class="badge bg-warning text-dark"><i class="fas fa-hand-paper me-1"></i>Hand Raise</span>{% endif %}
+          {% if live_class.auto_attendance %}<span class="badge bg-success"><i class="fas fa-clipboard-check me-1"></i>Auto-Attendance (≥{{ live_class.attendance_threshold_minutes }}min)</span>{% endif %}
+        </div>
+
+        <!-- Action buttons -->
+        <div class="d-flex gap-2 flex-wrap">
+          {% if live_class.status == 'live' or live_class.status == 'scheduled' %}
+          <a href="{% url 'live_classes:join' live_class.room_id %}" class="btn btn-danger btn-lg">
+            <i class="fas fa-video me-2"></i>
+            {% if is_host %}🎙️ Start & Host Class{% else %}📺 Join Live Class{% endif %}
+          </a>
+          {% endif %}
+
+          {% if is_host %}
+            {% if live_class.status == 'live' %}
+            <form method="post" action="{% url 'live_classes:end' live_class.room_id %}">
+              {% csrf_token %}
+              <button type="submit" class="btn btn-outline-danger btn-lg"
+                      onclick="return confirm('End class for all participants and record attendance?')">
+                <i class="fas fa-stop-circle me-2"></i>End & Record Attendance
+              </button>
+            </form>
+            {% endif %}
+            {% if live_class.status == 'scheduled' %}
+            <form method="post" action="{% url 'live_classes:cancel' live_class.room_id %}">
+              {% csrf_token %}
+              <button type="submit" class="btn btn-outline-secondary"
+                      onclick="return confirm('Cancel this class? Students will be notified.')">
+                <i class="fas fa-times me-1"></i>Cancel
+              </button>
+            </form>
+            {% endif %}
+            {% if live_class.status == 'ended' %}
+            <a href="{% url 'live_classes:attendance_report' live_class.room_id %}" class="btn btn-success">
+              <i class="fas fa-clipboard-list me-1"></i>View Attendance Report
+            </a>
+            {% endif %}
+          {% endif %}
+        </div>
+      </div>
+    </div>
+
+    <!-- Attendance summary for ended class (host view) -->
+    {% if att_summary and is_host %}
+    <div class="card shadow-sm mb-4">
+      <div class="card-header bg-success text-white fw-bold">
+        <i class="fas fa-clipboard-check me-2"></i>Auto-Attendance Summary
+      </div>
+      <div class="card-body p-0">
+        <div class="table-responsive">
+          <table class="table table-hover mb-0 small">
+            <thead class="table-light">
+              <tr><th>Student</th><th>Duration</th><th>Status</th><th>Marked in System</th></tr>
+            </thead>
+            <tbody>
+              {% for a in att_summary %}
+              <tr>
+                <td class="fw-semibold">{{ a.name }}</td>
+                <td>{{ a.duration }} min</td>
+                <td>
+                  <span class="badge bg-{% if a.qualified %}success{% else %}danger{% endif %}">
+                    {% if a.qualified %}✅ Present{% else %}❌ Absent{% endif %}
+                  </span>
+                </td>
+                <td>
+                  {% if a.marked %}<span class="badge bg-success">Recorded</span>
+                  {% else %}<span class="badge bg-warning text-dark">Pending</span>{% endif %}
+                </td>
+              </tr>
+              {% endfor %}
+            </tbody>
+          </table>
+        </div>
+      </div>
+    </div>
+    {% endif %}
+
+    <!-- Chat history (ended classes) -->
+    {% if live_class.status == 'ended' and chat_messages %}
+    <div class="card shadow-sm">
+      <div class="card-header bg-white fw-bold"><i class="fas fa-comments me-2"></i>Chat Transcript</div>
+      <div class="card-body p-0" style="max-height:350px;overflow-y:auto">
+        <ul class="list-group list-group-flush">
+          {% for msg in chat_messages %}
+          <li class="list-group-item py-2 px-3 {% if msg.is_pinned %}bg-warning bg-opacity-10{% endif %}">
+            <div class="d-flex gap-2 align-items-start">
+              <div style="width:28px;height:28px;border-radius:50%;flex-shrink:0;display:flex;align-items:center;justify-content:center;font-size:.7rem;font-weight:700;color:white;background:{% if msg.sender.role == 'lecturer' %}#4f46e5{% else %}#10b981{% endif %}">
+                {{ msg.sender.first_name|first|upper }}
+              </div>
+              <div class="flex-grow-1">
+                <div class="d-flex gap-2 align-items-center">
+                  <span class="fw-semibold small">{{ msg.sender.get_full_name }}</span>
+                  {% if msg.sender.role == 'lecturer' %}<span class="badge bg-primary" style="font-size:.55rem">HOST</span>{% endif %}
+                  {% if msg.is_pinned %}<span class="badge bg-warning text-dark" style="font-size:.55rem">📌 QUESTION</span>{% endif %}
+                  <small class="text-muted ms-auto">{{ msg.created_at|date:"H:i" }}</small>
+                </div>
+                <div class="text-muted small">{{ msg.message }}</div>
+              </div>
+            </div>
+          </li>
+          {% endfor %}
+        </ul>
+      </div>
+    </div>
+    {% endif %}
+  </div>
+
+  <!-- Right sidebar: participants + stats -->
+  <div class="col-lg-4">
+    <div class="card shadow-sm mb-3">
+      <div class="card-header bg-white fw-bold">
+        <i class="fas fa-users me-2"></i>
+        Participants ({{ participants.count }} active)
+      </div>
+      <div class="card-body p-0" style="max-height:300px;overflow-y:auto">
+        <ul class="list-group list-group-flush">
+          {% for p in participants %}
+          <li class="list-group-item py-2 px-3 d-flex align-items-center gap-2">
+            <div style="width:34px;height:34px;border-radius:50%;background:{% if p.role == 'host' %}#4f46e5{% else %}#10b981{% endif %};
+              color:white;display:flex;align-items:center;justify-content:center;font-size:.75rem;font-weight:700;flex-shrink:0">
+              {{ p.user.first_name|first|upper }}
+            </div>
+            <div class="flex-grow-1">
+              <div class="small fw-semibold">{{ p.user.get_full_name }}</div>
+              <small class="text-muted">{{ p.get_role_display }}</small>
+            </div>
+            {% if p.role == 'host' %}<span class="badge bg-primary" style="font-size:.6rem">HOST</span>{% endif %}
+          </li>
+          {% empty %}
+          <li class="list-group-item text-center text-muted py-3 small">No active participants</li>
+          {% endfor %}
+        </ul>
+      </div>
+    </div>
+
+    <div class="card shadow-sm">
+      <div class="card-body">
+        <div class="d-flex justify-content-between py-1 border-bottom"><span class="text-muted small">Course</span><strong class="small">{{ live_class.course.code }}</strong></div>
+        <div class="d-flex justify-content-between py-1 border-bottom"><span class="text-muted small">Room ID</span><code class="small">{{ live_class.room_id|stringformat:"s"|slice:":8" }}...</code></div>
+        <div class="d-flex justify-content-between py-1"><span class="text-muted small">Total Joined</span><strong class="small">{{ live_class.total_participant_count }}</strong></div>
+      </div>
+    </div>
+  </div>
+</div>
+{% endblock %}

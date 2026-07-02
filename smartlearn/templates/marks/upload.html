@@ -1,0 +1,160 @@
+{% extends 'base/base.html' %}
+{% block title %}Upload Marks — {{ course.code }}{% endblock %}
+{% block content %}
+<div class="page-header">
+  <a href="{% url 'marks:dashboard' %}" class="btn btn-outline-secondary btn-sm mb-3">
+    <i class="fas fa-arrow-left me-1"></i>Back to Marks
+  </a>
+  <h1><i class="fas fa-file-excel me-2 text-success"></i>Upload Marks — {{ course.code }}</h1>
+  <p class="text-muted">{{ course.title }} — Bulk Excel upload</p>
+</div>
+
+<div class="row g-4">
+  <div class="col-lg-7">
+    <div class="card shadow-sm">
+      <div class="card-header bg-white fw-bold">
+        <i class="fas fa-upload me-2 text-success"></i>Upload Excel File
+      </div>
+      <div class="card-body p-4">
+        <form method="post" enctype="multipart/form-data">
+          {% csrf_token %}
+          <div class="mb-3">
+            <label class="form-label fw-semibold">Mark Type</label>
+            <select name="mark_type" class="form-select" required>
+              {% for val, label in mark_types %}
+              <option value="{{ val }}">{{ label }}</option>
+              {% endfor %}
+            </select>
+          </div>
+          <div class="row mb-3">
+            <div class="col-md-6">
+              <label class="form-label fw-semibold">Academic Year</label>
+              <input type="text" name="academic_year" class="form-control"
+                     value="{{ academic_year }}" placeholder="2024/2025"/>
+            </div>
+            <div class="col-md-6">
+              <label class="form-label fw-semibold">Semester</label>
+              <select name="semester" class="form-select">
+                {% for s in semesters %}
+                <option value="{{ s }}">{{ s }}</option>
+                {% endfor %}
+              </select>
+            </div>
+          </div>
+          <div class="mb-4">
+            <label class="form-label fw-semibold">Excel File (.xlsx)</label>
+            <div class="upload-zone" id="uploadZone"
+                 ondrop="handleDrop(event)" ondragover="event.preventDefault()"
+                 ondragenter="this.classList.add('drag-over')"
+                 ondragleave="this.classList.remove('drag-over')">
+              <i class="fas fa-file-excel fa-3x text-success mb-3"></i>
+              <div class="fw-semibold mb-1">Drag & drop your Excel file here</div>
+              <div class="text-muted small mb-3">or click to browse</div>
+              <input type="file" name="excel_file" id="fileInput"
+                     accept=".xlsx,.xls" style="display:none"
+                     onchange="showFile(this)"/>
+              <button type="button" class="btn btn-outline-success btn-sm"
+                      onclick="document.getElementById('fileInput').click()">
+                <i class="fas fa-folder-open me-1"></i>Choose File
+              </button>
+              <div id="fileLabel" class="mt-2 small text-muted"></div>
+            </div>
+          </div>
+          <button type="submit" class="btn btn-success btn-lg w-100" id="uploadBtn">
+            <i class="fas fa-upload me-2"></i>Upload & Process Marks
+          </button>
+        </form>
+      </div>
+    </div>
+  </div>
+
+  <div class="col-lg-5">
+    <div class="card shadow-sm mb-3">
+      <div class="card-header bg-white fw-bold">
+        <i class="fas fa-download me-2 text-primary"></i>Download Template First
+      </div>
+      <div class="card-body">
+        <p class="text-muted small">
+          Download the pre-filled template with all enrolled students listed.
+          Fill in the <strong>score</strong> column (0–20) and upload.
+        </p>
+        <div class="d-flex gap-2 flex-wrap">
+          {% for val, label in mark_types %}
+          <a href="{% url 'marks:template' course.code %}?mark_type={{ val }}"
+             class="btn btn-outline-primary btn-sm">
+            <i class="fas fa-download me-1"></i>{{ label }} Template
+          </a>
+          {% endfor %}
+        </div>
+      </div>
+    </div>
+
+    <div class="card shadow-sm">
+      <div class="card-header bg-white fw-bold">
+        <i class="fas fa-info-circle me-2 text-info"></i>File Format
+      </div>
+      <div class="card-body p-0">
+        <div class="table-responsive">
+          <table class="table table-sm mb-0 small">
+            <thead class="table-light">
+              <tr><th>Column</th><th>Required?</th><th>Notes</th></tr>
+            </thead>
+            <tbody>
+              <tr><td><code>student_id</code></td><td><span class="badge bg-danger">Yes</span></td><td>Must match database exactly</td></tr>
+              <tr><td><code>score</code></td><td><span class="badge bg-danger">Yes</span></td><td>0–20 (Cameroonian scale)</td></tr>
+              <tr><td><code>student_name</code></td><td><span class="badge bg-secondary">No</span></td><td>Ignored — for reference only</td></tr>
+              <tr><td><code>remarks</code></td><td><span class="badge bg-secondary">No</span></td><td>Optional comment</td></tr>
+            </tbody>
+          </table>
+        </div>
+        <div class="p-3 text-muted small">
+          <i class="fas fa-exclamation-triangle text-warning me-1"></i>
+          Row 1 must be the header row. Leave blank rows to skip students.
+        </div>
+      </div>
+    </div>
+  </div>
+</div>
+{% endblock %}
+
+{% block extra_css %}
+<style>
+.upload-zone {
+  border: 2px dashed #d1d5db; border-radius: 14px;
+  padding: 32px; text-align: center; cursor: pointer;
+  transition: all .2s; background: #fafafa;
+}
+.upload-zone:hover, .upload-zone.drag-over {
+  border-color: #10b981; background: #ecfdf5;
+}
+</style>
+{% endblock %}
+
+{% block extra_js %}
+<script>
+function showFile(input) {
+  const f = input.files[0];
+  if (f) {
+    document.getElementById('fileLabel').textContent = `📄 ${f.name} (${(f.size/1024).toFixed(1)} KB)`;
+    document.getElementById('uploadZone').style.borderColor = '#10b981';
+  }
+}
+function handleDrop(e) {
+  e.preventDefault();
+  document.getElementById('uploadZone').classList.remove('drag-over');
+  const file = e.dataTransfer.files[0];
+  if (file) {
+    const inp = document.getElementById('fileInput');
+    const dt = new DataTransfer();
+    dt.items.add(file);
+    inp.files = dt.files;
+    showFile(inp);
+  }
+}
+document.querySelector('form').addEventListener('submit', function() {
+  const btn = document.getElementById('uploadBtn');
+  btn.innerHTML = '<i class="fas fa-spinner fa-spin me-2"></i>Processing...';
+  btn.disabled = true;
+});
+</script>
+{% endblock %}

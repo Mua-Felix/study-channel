@@ -1,0 +1,128 @@
+{% extends 'base/base.html' %}
+{% block title %}Admin Dashboard{% endblock %}
+{% load humanize %}
+
+{% block content %}
+<div class="page-header">
+  <h1>{{ greeting }}</h1>
+  <p class="text-muted">Academic Year: {{ academic_year }} &nbsp;|&nbsp; <i class="fas fa-map-marker-alt me-1"></i>SmartLearn Cameroon</p>
+</div>
+
+<!-- Stats Row -->
+<div class="row g-4 mb-4">
+  <div class="col-xl-3 col-md-6">
+    <div class="stat-card stat-blue">
+      <div class="stat-icon"><i class="fas fa-user-graduate"></i></div>
+      <div class="stat-info">
+        <div class="stat-value">{{ total_students }}</div>
+        <div class="stat-label">Total Students</div>
+      </div>
+    </div>
+  </div>
+  <div class="col-xl-3 col-md-6">
+    <div class="stat-card stat-green">
+      <div class="stat-icon"><i class="fas fa-chalkboard-teacher"></i></div>
+      <div class="stat-info">
+        <div class="stat-value">{{ total_lecturers }}</div>
+        <div class="stat-label">Lecturers</div>
+      </div>
+    </div>
+  </div>
+  <div class="col-xl-3 col-md-6">
+    <div class="stat-card stat-orange">
+      <div class="stat-icon"><i class="fas fa-book"></i></div>
+      <div class="stat-info">
+        <div class="stat-value">{{ total_courses }}</div>
+        <div class="stat-label">Active Courses</div>
+      </div>
+    </div>
+  </div>
+  <div class="col-xl-3 col-md-6">
+    <div class="stat-card stat-purple">
+      <div class="stat-icon"><i class="fas fa-money-bill-wave"></i></div>
+      <div class="stat-info">
+        <div class="stat-value">{{ revenue|floatformat:0|intcomma }}</div>
+        <div class="stat-label">Revenue (FCFA)</div>
+      </div>
+    </div>
+  </div>
+</div>
+
+<!-- Quick Actions -->
+<div class="row g-3 mb-4">
+  <div class="col-12">
+    <div class="card shadow-sm">
+      <div class="card-header bg-white"><h6 class="mb-0 fw-bold"><i class="fas fa-bolt me-2 text-warning"></i>Quick Actions</h6></div>
+      <div class="card-body">
+        <div class="row g-2">
+          <div class="col-auto"><a href="/students/list/" class="btn btn-outline-primary"><i class="fas fa-user-graduate me-1"></i>Manage Students</a></div>
+          <div class="col-auto"><a href="/courses/" class="btn btn-outline-success"><i class="fas fa-book me-1"></i>Manage Courses</a></div>
+          <div class="col-auto"><a href="/finance/" class="btn btn-outline-warning"><i class="fas fa-money-bill me-1"></i>Finance</a></div>
+          <div class="col-auto"><a href="/analytics/" class="btn btn-outline-info"><i class="fas fa-chart-bar me-1"></i>Analytics</a></div>
+          <div class="col-auto"><a href="/admin/" class="btn btn-outline-dark"><i class="fas fa-cog me-1"></i>Admin Panel</a></div>
+        </div>
+      </div>
+    </div>
+  </div>
+</div>
+
+<div class="row g-4">
+  <!-- Recent Payments -->
+  <div class="col-lg-7">
+    <div class="card shadow-sm h-100">
+      <div class="card-header bg-white d-flex justify-content-between align-items-center">
+        <h6 class="mb-0 fw-bold"><i class="fas fa-receipt me-2"></i>Recent Payments</h6>
+        <a href="/finance/" class="btn btn-sm btn-outline-primary">View All</a>
+      </div>
+      <div class="card-body p-0">
+        <div class="table-responsive">
+          <table class="table table-hover mb-0">
+            <thead class="table-light">
+              <tr><th>Receipt</th><th>User</th><th>Amount</th><th>Status</th><th>Date</th></tr>
+            </thead>
+            <tbody>
+              {% for p in recent_payments %}
+              <tr>
+                <td><code>{{ p.receipt_id }}</code></td>
+                <td>{{ p.user.get_full_name }}</td>
+                <td class="fw-semibold">{{ p.amount|floatformat:0|intcomma }} FCFA</td>
+                <td><span class="badge bg-success">{{ p.status }}</span></td>
+                <td>{{ p.created_at|date:"d M Y" }}</td>
+              </tr>
+              {% empty %}
+              <tr><td colspan="5" class="text-center text-muted py-3">No payments yet</td></tr>
+              {% endfor %}
+            </tbody>
+          </table>
+        </div>
+      </div>
+    </div>
+  </div>
+
+  <!-- Recent Students -->
+  <div class="col-lg-5">
+    <div class="card shadow-sm h-100">
+      <div class="card-header bg-white d-flex justify-content-between align-items-center">
+        <h6 class="mb-0 fw-bold"><i class="fas fa-users me-2"></i>New Students</h6>
+        <a href="/students/list/" class="btn btn-sm btn-outline-primary">View All</a>
+      </div>
+      <div class="card-body p-0">
+        <ul class="list-group list-group-flush">
+          {% for s in recent_students %}
+          <li class="list-group-item d-flex align-items-center py-3">
+            <div class="avatar-sm me-3">{{ s.user.first_name|first|upper }}</div>
+            <div>
+              <div class="fw-semibold">{{ s.user.get_full_name }}</div>
+              <small class="text-muted">{{ s.student_id }} &bull; {{ s.department|default:"General" }}</small>
+            </div>
+            <span class="badge bg-light text-dark ms-auto">{{ s.enrollment_date|date:"d M" }}</span>
+          </li>
+          {% empty %}
+          <li class="list-group-item text-center text-muted py-3">No students yet</li>
+          {% endfor %}
+        </ul>
+      </div>
+    </div>
+  </div>
+</div>
+{% endblock %}

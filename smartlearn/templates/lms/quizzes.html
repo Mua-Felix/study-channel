@@ -1,0 +1,43 @@
+{% extends 'base/base.html' %}
+{% block title %}Quizzes — {{ course.code }}{% endblock %}
+{% block content %}
+<div class="page-header d-flex justify-content-between align-items-start">
+  <div>
+    <a href="/lms/{{ course.code }}/materials/" class="btn btn-outline-secondary btn-sm mb-3"><i class="fas fa-arrow-left me-1"></i>Back</a>
+    <h1><i class="fas fa-brain me-2 text-warning"></i>{{ course.code }} — Quizzes</h1>
+  </div>
+  {% if user.role == 'lecturer' or user.is_staff %}
+  <a href="/ai/quiz/generate/" class="btn btn-warning"><i class="fas fa-magic me-1"></i>AI Generate Quiz</a>
+  {% endif %}
+</div>
+<div class="row g-4">
+  {% for quiz in quizzes %}
+  <div class="col-md-6 col-lg-4">
+    <div class="card shadow-sm h-100" style="border-radius:14px">
+      <div class="card-body p-4">
+        <div class="d-flex justify-content-between mb-2">
+          <span class="badge bg-warning text-dark">{{ quiz.questions.count }} Questions</span>
+          {% if quiz.ai_generated %}<span class="badge bg-purple" style="background:#8b5cf6">AI Generated</span>{% endif %}
+        </div>
+        <h6 class="fw-bold mb-1">{{ quiz.title }}</h6>
+        <p class="text-muted small mb-3">{{ quiz.description|truncatechars:80 }}</p>
+        <div class="d-flex justify-content-between small text-muted mb-3">
+          <span><i class="fas fa-clock me-1"></i>{{ quiz.time_limit_minutes }} min</span>
+          <span><i class="fas fa-check me-1"></i>Pass: {{ quiz.pass_score }}%</span>
+        </div>
+        <a href="/lms/quiz/{{ quiz.pk }}/take/" class="btn btn-primary w-100">
+          <i class="fas fa-play me-1"></i>Start Quiz
+        </a>
+      </div>
+    </div>
+  </div>
+  {% empty %}
+  <div class="col-12 text-center py-5 text-muted">
+    <i class="fas fa-brain fa-3x mb-3 d-block"></i>No quizzes available yet.
+    {% if user.role == 'lecturer' or user.is_staff %}
+    <br/><a href="/ai/quiz/generate/" class="btn btn-warning mt-3"><i class="fas fa-magic me-1"></i>Generate with AI</a>
+    {% endif %}
+  </div>
+  {% endfor %}
+</div>
+{% endblock %}

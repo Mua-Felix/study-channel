@@ -1,0 +1,19 @@
+# English base translations for SmartLearn
+msgid ""
+msgstr ""
+"Project-Id-Version: SmartLearn 1.0\n"
+"Language: en\n"
+"Language-Team: English\n"
+"MIME-Version: 1.0\n"
+"Content-Type: text/plain; charset=UTF-8\n"
+"Content-Transfer-Encoding: 8bit\n"
+"Plural-Forms: nplurals=2; plural=(n != 1);\n"
+
+msgid "Dashboard"
+msgstr "Dashboard"
+
+msgid "Courses"
+msgstr "Courses"
+
+msgid "Assignments"
+msgstr "Assignments"

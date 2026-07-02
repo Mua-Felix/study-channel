@@ -1,0 +1,89 @@
+{% extends 'base/base.html' %}
+{% block title %}Add Child{% endblock %}
+
+{% block content %}
+<div class="page-header">
+  <a href="{% url 'parents:family_dashboard' %}" class="btn btn-outline-secondary btn-sm mb-3">
+    <i class="fas fa-arrow-left me-1"></i>Back to Family Dashboard
+  </a>
+  <h1><i class="fas fa-user-plus me-2 text-primary"></i>Link a Child to Your Account</h1>
+  <p class="text-muted">Enter your child's student ID to add them to your family monitoring dashboard.</p>
+</div>
+
+<div class="row justify-content-center">
+  <div class="col-lg-6">
+    <div class="card shadow-sm">
+      <div class="card-body p-4">
+        <form method="post">
+          {% csrf_token %}
+          <div class="mb-4">
+            <label class="form-label fw-semibold">
+              <i class="fas fa-id-card me-1 text-primary"></i> Student ID
+            </label>
+            <input type="text" name="student_id" class="form-control form-control-lg"
+                   placeholder="e.g. STU2024XXXXX"
+                   style="font-family:monospace;letter-spacing:.05em;text-transform:uppercase"
+                   required autofocus/>
+            <div class="form-text">
+              <i class="fas fa-info-circle me-1 text-info"></i>
+              Ask your child for their student ID (found on their SmartLearn dashboard or student card).
+            </div>
+          </div>
+
+          <div class="mb-4">
+            <label class="form-label fw-semibold">
+              <i class="fas fa-heart me-1 text-danger"></i> Your Relationship to this Student
+            </label>
+            <select name="relationship" class="form-select form-select-lg">
+              {% for value, label in relationship_choices %}
+              <option value="{{ value }}">{{ label }}</option>
+              {% endfor %}
+            </select>
+          </div>
+
+          <button type="submit" class="btn btn-primary btn-lg w-100">
+            <i class="fas fa-link me-2"></i>Link This Student to My Family Account
+          </button>
+        </form>
+      </div>
+    </div>
+
+    <!-- Info card -->
+    <div class="card shadow-sm mt-3 border-info" style="border-left:4px solid #3b82f6">
+      <div class="card-body">
+        <h6 class="fw-bold text-info mb-2"><i class="fas fa-shield-alt me-2"></i>Privacy & Access</h6>
+        <ul class="text-muted small mb-0">
+          <li>You can link multiple children from different levels or departments.</li>
+          <li>You will only see academic data — no personal messages or private content.</li>
+          <li>The student is not notified when you view their dashboard.</li>
+          <li>You can unlink a student at any time from your family dashboard.</li>
+        </ul>
+      </div>
+    </div>
+
+    {% if profile.get_children_count %}
+    <div class="card shadow-sm mt-3">
+      <div class="card-header bg-white fw-bold">
+        <i class="fas fa-users me-2"></i>Currently Linked ({{ profile.get_children_count }})
+      </div>
+      <div class="card-body p-0">
+        <ul class="list-group list-group-flush">
+          {% for link in profile.get_active_links %}
+          <li class="list-group-item d-flex align-items-center py-2 px-3">
+            <div class="me-3" style="width:34px;height:34px;border-radius:50%;background:#4f46e5;color:white;display:flex;align-items:center;justify-content:center;font-size:.8rem;font-weight:700;flex-shrink:0">
+              {{ link.child.user.first_name|first|upper }}
+            </div>
+            <div class="flex-grow-1">
+              <div class="fw-semibold small">{{ link.child.user.get_full_name }}</div>
+              <small class="text-muted">{{ link.child.student_id }} &bull; {{ link.child.level }}</small>
+            </div>
+            <a href="{% url 'parents:child_detail' link.child.student_id %}" class="btn btn-sm btn-outline-primary">View</a>
+          </li>
+          {% endfor %}
+        </ul>
+      </div>
+    </div>
+    {% endif %}
+  </div>
+</div>
+{% endblock %}

@@ -1,0 +1,35 @@
+{% extends 'base/base.html' %}
+{% block title %}All Lecturers{% endblock %}
+{% block content %}
+<div class="page-header">
+  <h1><i class="fas fa-chalkboard-teacher me-2 text-success"></i>All Lecturers</h1>
+  <p class="text-muted">{{ lecturers.count }} active lecturers</p>
+</div>
+<div class="row g-4">
+  {% for l in lecturers %}
+  <div class="col-md-6 col-lg-4">
+    <div class="card shadow-sm h-100" style="border-radius:16px">
+      <div class="card-body p-4 text-center">
+        <div style="width:64px;height:64px;border-radius:50%;background:#ecfdf5;color:#10b981;display:flex;align-items:center;justify-content:center;font-size:1.5rem;font-weight:800;margin:0 auto 12px">
+          {{ l.user.first_name|first|upper }}{{ l.user.last_name|first|upper }}
+        </div>
+        <h6 class="fw-bold mb-0">{{ l.user.get_full_name }}</h6>
+        <small class="text-muted d-block mb-1">{{ l.lecturer_id }}</small>
+        <span class="badge bg-light text-dark border mb-2">{{ l.department|default:"General" }}</span>
+        {% if l.specialization %}
+        <p class="text-muted small mb-2">{{ l.specialization|truncatechars:60 }}</p>
+        {% endif %}
+        {% if l.office_hours %}
+        <p class="text-muted small"><i class="fas fa-clock me-1"></i>{{ l.office_hours }}</p>
+        {% endif %}
+        <a href="/lecturers/{{ l.lecturer_id }}/" class="btn btn-outline-success btn-sm w-100 mt-2">View Profile</a>
+      </div>
+    </div>
+  </div>
+  {% empty %}
+  <div class="col-12 text-center text-muted py-5">
+    <i class="fas fa-chalkboard-teacher fa-3x mb-3 d-block"></i>No lecturers found.
+  </div>
+  {% endfor %}
+</div>
+{% endblock %}

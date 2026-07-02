@@ -1,0 +1,115 @@
+{% extends 'base/base.html' %}
+{% block title %}Schedule Live Class{% endblock %}
+{% block content %}
+<div class="page-header">
+  <a href="{% url 'live_classes:list' %}" class="btn btn-outline-secondary btn-sm mb-3">
+    <i class="fas fa-arrow-left me-1"></i>Back to Classes
+  </a>
+  <h1><i class="fas fa-video me-2 text-danger"></i>Schedule a Live Class</h1>
+  <p class="text-muted">Set up an online video session for your students with live chat and attendance tracking</p>
+</div>
+
+<div class="row justify-content-center">
+  <div class="col-lg-7">
+    <div class="card shadow-sm">
+      <div class="card-body p-4">
+        <form method="post">
+          {% csrf_token %}
+
+          <div class="mb-3">
+            <label class="form-label fw-semibold">Course <span class="text-danger">*</span></label>
+            <select name="course" class="form-select" required>
+              <option value="">-- Select a Course --</option>
+              {% for c in courses %}
+              <option value="{{ c.pk }}">{{ c.code }} — {{ c.title }} ({{ c.enrollments.count }} students)</option>
+              {% endfor %}
+            </select>
+          </div>
+
+          <div class="mb-3">
+            <label class="form-label fw-semibold">Session Title <span class="text-danger">*</span></label>
+            <input type="text" name="title" class="form-control" required
+                   placeholder="e.g. Chapter 4 — Recursion and Dynamic Programming"/>
+          </div>
+
+          <div class="mb-3">
+            <label class="form-label fw-semibold">Description / Agenda</label>
+            <textarea name="description" class="form-control" rows="3"
+                      placeholder="What will be covered? Any materials to prepare?"></textarea>
+          </div>
+
+          <div class="row mb-3">
+            <div class="col-md-6">
+              <label class="form-label fw-semibold">Date & Time <span class="text-danger">*</span></label>
+              <input type="datetime-local" name="scheduled_at" class="form-control" required/>
+            </div>
+            <div class="col-md-6">
+              <label class="form-label fw-semibold">Max Participants</label>
+              <input type="number" name="max_participants" class="form-control" value="100" min="2" max="500"/>
+            </div>
+          </div>
+
+          <div class="card bg-light mb-3" style="border-radius:12px">
+            <div class="card-body p-3">
+              <h6 class="fw-bold mb-3"><i class="fas fa-sliders-h me-2 text-primary"></i>Session Options</h6>
+              <div class="row g-2">
+                <div class="col-md-6">
+                  <div class="form-check">
+                    <input class="form-check-input" type="checkbox" name="allow_chat" id="allowChat" checked/>
+                    <label class="form-check-label" for="allowChat">
+                      <i class="fas fa-comments me-1 text-primary"></i><strong>Enable Live Chat</strong>
+                      <div class="text-muted small">Students can ask questions in the chat panel</div>
+                    </label>
+                  </div>
+                </div>
+                <div class="col-md-6">
+                  <div class="form-check">
+                    <input class="form-check-input" type="checkbox" name="allow_hand_raise" id="allowHand" checked/>
+                    <label class="form-check-label" for="allowHand">
+                      <i class="fas fa-hand-paper me-1 text-warning"></i><strong>Enable Hand Raise</strong>
+                      <div class="text-muted small">Students can signal they have a question</div>
+                    </label>
+                  </div>
+                </div>
+                <div class="col-12 mt-2">
+                  <div class="form-check">
+                    <input class="form-check-input" type="checkbox" name="auto_attendance" id="autoAtt" checked/>
+                    <label class="form-check-label" for="autoAtt">
+                      <i class="fas fa-clipboard-check me-1 text-success"></i><strong>Auto-Record Attendance</strong>
+                      <div class="text-muted small">Automatically mark present/absent in the attendance module when class ends</div>
+                    </label>
+                  </div>
+                </div>
+                <div class="col-md-6 mt-2" id="thresholdDiv">
+                  <label class="form-label small fw-semibold">Minimum Attendance (minutes)</label>
+                  <input type="number" name="attendance_threshold_minutes" class="form-control form-control-sm"
+                         value="15" min="1" max="180"/>
+                  <div class="form-text">Students must attend at least this many minutes to be marked present</div>
+                </div>
+              </div>
+            </div>
+          </div>
+
+          <button type="submit" class="btn btn-danger btn-lg w-100">
+            <i class="fas fa-calendar-plus me-2"></i>Schedule Live Class
+          </button>
+        </form>
+      </div>
+    </div>
+
+    <div class="alert alert-info mt-3">
+      <i class="fas fa-info-circle me-2"></i>
+      <strong>Enrolled students are notified automatically</strong> when you schedule a class.
+      Start the session by clicking <strong>Join & Start</strong> — this activates the room.
+    </div>
+  </div>
+</div>
+{% endblock %}
+
+{% block extra_js %}
+<script>
+document.getElementById('autoAtt').addEventListener('change', function() {
+  document.getElementById('thresholdDiv').style.display = this.checked ? 'block' : 'none';
+});
+</script>
+{% endblock %}

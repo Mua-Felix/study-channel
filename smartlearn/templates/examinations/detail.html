@@ -1,0 +1,53 @@
+{% extends 'base/base.html' %}
+{% block title %}{{ exam.title }}{% endblock %}
+{% block content %}
+<div class="page-header">
+  <a href="/exams/" class="btn btn-outline-secondary btn-sm mb-3"><i class="fas fa-arrow-left me-1"></i>Back</a>
+  <h1>{{ exam.title }}</h1>
+  <p class="text-muted">{{ exam.exam_code }} &bull; {{ exam.course.code }} &bull; {{ exam.get_exam_type_display }}</p>
+</div>
+<div class="row g-4">
+  <div class="col-lg-8">
+    <div class="card shadow-sm mb-4">
+      <div class="card-body">
+        <div class="row g-3">
+          <div class="col-md-6"><div class="text-muted small">Date & Time</div><strong>{{ exam.date|date:"d M Y H:i" }}</strong></div>
+          <div class="col-md-6"><div class="text-muted small">Duration</div><strong>{{ exam.duration_minutes }} minutes</strong></div>
+          <div class="col-md-6"><div class="text-muted small">Venue</div><strong>{{ exam.venue|default:"TBA" }}</strong></div>
+          <div class="col-md-6"><div class="text-muted small">Total Marks</div><strong>{{ exam.total_marks }} (Pass: {{ exam.pass_mark }})</strong></div>
+        </div>
+        {% if exam.instructions %}
+        <hr/><h6 class="fw-bold">Instructions</h6><p>{{ exam.instructions }}</p>
+        {% endif %}
+        {% if exam.ai_disabled %}
+        <div class="alert alert-warning mt-3"><i class="fas fa-robot me-2"></i>AI Assistant is <strong>disabled</strong> during this examination.</div>
+        {% endif %}
+      </div>
+    </div>
+    {% if result %}
+    <div class="card shadow-sm border-{% if result.is_passed %}success{% else %}danger{% endif %}">
+      <div class="card-header bg-{% if result.is_passed %}success{% else %}danger{% endif %} text-white fw-bold">Your Result</div>
+      <div class="card-body text-center py-4">
+        <div style="font-size:3rem;font-weight:800" class="{% if result.is_passed %}text-success{% else %}text-danger{% endif %}">
+          {{ result.marks_obtained|floatformat:0 }}/{{ exam.total_marks }}
+        </div>
+        <span class="badge bg-{% if result.is_passed %}success{% else %}danger{% endif %} fs-5 px-4 py-2 mt-2">
+          {% if result.is_passed %}PASSED ✓{% else %}FAILED ✗{% endif %}
+        </span>
+        {% if result.remarks %}<p class="mt-3 text-muted">{{ result.remarks }}</p>{% endif %}
+      </div>
+    </div>
+    {% endif %}
+  </div>
+  <div class="col-lg-4">
+    <div class="card shadow-sm">
+      <div class="card-body text-center py-4">
+        <div class="fw-bold mb-1">Status</div>
+        <span class="badge bg-{% if exam.status == 'completed' %}success{% elif exam.status == 'ongoing' %}warning{% else %}secondary{% endif %} fs-6 px-3 py-2">
+          {{ exam.get_status_display }}
+        </span>
+      </div>
+    </div>
+  </div>
+</div>
+{% endblock %}

@@ -1,0 +1,79 @@
+{% extends 'base/base.html' %}
+{% block title %}My Marks{% endblock %}
+{% block content %}
+<div class="page-header">
+  <h1><i class="fas fa-chart-bar me-2 text-primary"></i>My Marks</h1>
+  <p class="text-muted">All your CA and exam scores</p>
+</div>
+
+{% for item in by_course %}
+<div class="card shadow-sm mb-4">
+  <div class="card-header bg-white d-flex justify-content-between align-items-center">
+    <h6 class="fw-bold mb-0">
+      <span class="badge bg-primary me-2">{{ item.course.code }}</span>
+      {{ item.course.title }}
+    </h6>
+  </div>
+  <div class="card-body p-0">
+    <div class="table-responsive">
+      <table class="table table-hover mb-0">
+        <thead class="table-light">
+          <tr><th>Mark Type</th><th>Score</th><th>Out of</th><th>Grade</th><th>Year</th><th>Semester</th><th>Remarks</th></tr>
+        </thead>
+        <tbody>
+          {% for mark in item.marks %}
+          <tr>
+            <td class="fw-semibold small">{{ mark.get_mark_type_display }}</td>
+            <td>
+              <span class="fw-bold fs-5
+                {% if mark.grade_letter == 'A' %}text-success
+                {% elif mark.grade_letter == 'B' %}text-primary
+                {% elif mark.grade_letter == 'C' %}text-warning
+                {% elif mark.grade_letter == 'D' %}text-orange
+                {% else %}text-danger{% endif %}">
+                {{ mark.score|floatformat:1 }}
+              </span>
+            </td>
+            <td class="text-muted">{{ mark.max_score|floatformat:0 }}</td>
+            <td>
+              <span class="badge
+                {% if mark.grade_letter == 'A' %}bg-success
+                {% elif mark.grade_letter == 'B' %}bg-primary
+                {% elif mark.grade_letter == 'C' %}bg-warning text-dark
+                {% elif mark.grade_letter == 'D' %}bg-orange
+                {% else %}bg-danger{% endif %} fs-6 px-3">
+                {{ mark.grade_letter }}
+              </span>
+            </td>
+            <td class="small text-muted">{{ mark.academic_year }}</td>
+            <td class="small text-muted">{{ mark.semester }}</td>
+            <td class="small text-muted">{{ mark.remarks|default:"—" }}</td>
+          </tr>
+          {% endfor %}
+        </tbody>
+      </table>
+    </div>
+  </div>
+</div>
+{% empty %}
+<div class="card shadow-sm">
+  <div class="card-body text-center py-5 text-muted">
+    <i class="fas fa-chart-bar fa-3x mb-3 d-block"></i>
+    <h5>No marks recorded yet</h5>
+    <p>Your CA and exam marks will appear here once your lecturers post them.</p>
+  </div>
+</div>
+{% endfor %}
+
+<!-- Grading scale reminder -->
+<div class="card shadow-sm mt-2">
+  <div class="card-body">
+    <strong class="small">Cameroonian Grading Scale:</strong>
+    <span class="badge bg-success ms-2">A — Excellent (16–20)</span>
+    <span class="badge bg-primary ms-1">B — Good (14–15)</span>
+    <span class="badge bg-warning text-dark ms-1">C — Average (12–13)</span>
+    <span class="badge ms-1" style="background:#f97316">D — Below Avg (10–11)</span>
+    <span class="badge bg-danger ms-1">F — Fail (0–9)</span>
+  </div>
+</div>
+{% endblock %}

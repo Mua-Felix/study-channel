@@ -1,0 +1,119 @@
+╔══════════════════════════════════════════════════════════════╗
+║           SmartLearn — Setup Guide (Plain English)           ║
+║                  Cameroon E-Learning Platform                ║
+╚══════════════════════════════════════════════════════════════╝
+
+HOW TO OPEN AND RUN THIS PROJECT
+=================================
+
+FIRST TIME ONLY — 3 steps:
+──────────────────────────
+
+  STEP 1: Install Python (if not already installed)
+  ──────────────────────────────────────────────────
+  • Go to: https://www.python.org/downloads/
+  • Click the big yellow "Download Python" button
+  • Run the .exe file
+  • VERY IMPORTANT: On the first screen, check the box that says
+    "Add Python to PATH"  ← without this nothing works
+  • Click "Install Now"
+  • When done, click "Close"
+
+  STEP 2: Extract the ZIP file
+  ─────────────────────────────
+  • Right-click smartlearn_complete.zip
+  • Click "Extract All..."
+  • Choose where to extract (e.g. your Desktop)
+  • Click "Extract"
+
+  STEP 3: Double-click INSTALL.bat
+  ──────────────────────────────────
+  • Open the smartlearn folder
+  • Double-click the file called  INSTALL.bat
+  • It will automatically:
+      → Create virtual environment
+      → Install all packages
+      → Set up the database
+      → Load sample users
+      → Open your browser at http://127.0.0.1:8000
+
+  That's it! The website will open automatically.
+
+
+EVERY TIME AFTER THAT — 1 step:
+───────────────────────────────
+
+  • Double-click  RUN.bat
+  • Browser opens automatically at http://127.0.0.1:8000
+
+
+LOGIN DETAILS (created automatically)
+═══════════════════════════════════════
+
+  Role        Username         Password
+  ─────────── ──────────────── ────────────────
+  Admin       admin            Admin@2024!
+  Student     felix_student    Student@2024!
+  Lecturer    prof_ndongo      Lecturer@2024!
+  Parent      parent_mbeki     Parent@2024!
+
+
+ABOUT THE DATABASE
+═══════════════════
+
+  By default: SQLite is used (no installation needed).
+  This is a file stored in the "database" folder.
+  It works perfectly for development and testing.
+
+  To switch to PostgreSQL later:
+    1. Install PostgreSQL from https://www.postgresql.org/download/windows/
+    2. Run setup_postgres.bat
+    3. Open .env file and uncomment this line:
+       DATABASE_URL=postgres://smartlearn_user:smartlearn_pass@localhost:5432/smartlearn_db
+    4. Run RUN.bat
+
+
+ADDING AI FEATURES (Optional)
+════════════════════════════════
+
+  1. Go to https://console.anthropic.com
+  2. Create an account and get an API key
+  3. Open the .env file in Notepad
+  4. Find the line:  ANTHROPIC_API_KEY=
+  5. Add your key:   ANTHROPIC_API_KEY=sk-ant-your-key-here
+  6. Save and restart (double-click RUN.bat)
+
+
+ADDING MTN/ORANGE MONEY PAYMENTS (Optional)
+═════════════════════════════════════════════
+
+  1. Go to https://dashboard.flutterwave.com
+  2. Create account → Settings → API Keys
+  3. Open .env file and fill in:
+     FLUTTERWAVE_PUBLIC_KEY=your_key
+     FLUTTERWAVE_SECRET_KEY=your_secret
+  4. Save and restart (double-click RUN.bat)
+
+
+SOMETHING WENT WRONG?
+══════════════════════
+
+  Problem: "Python is not recognized"
+  Fix:     Reinstall Python, check "Add to PATH" box
+
+  Problem: "pip is not recognized"
+  Fix:     Same as above — reinstall Python with PATH checked
+
+  Problem: Website shows error after starting
+  Fix:     Delete the "database" folder, run INSTALL.bat again
+
+  Problem: Port 8000 already in use
+  Fix:     Open RUN.bat in Notepad, change "runserver" to
+           "runserver 8080", then go to http://127.0.0.1:8080
+
+  Problem: INSTALL.bat closes immediately
+  Fix:     Right-click INSTALL.bat → "Run as administrator"
+
+  For any other problem, contact your instructor or run:
+    python manage.py check
+  (inside the smartlearn folder with venv activated)

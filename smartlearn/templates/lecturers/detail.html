@@ -1,0 +1,50 @@
+{% extends 'base/base.html' %}
+{% block title %}{{ profile.user.get_full_name }}{% endblock %}
+{% block content %}
+<div class="page-header">
+  <a href="/lecturers/list/" class="btn btn-outline-secondary btn-sm mb-3"><i class="fas fa-arrow-left me-1"></i>Back</a>
+  <h1>{{ profile.user.get_full_name }}</h1>
+  <p class="text-muted">{{ profile.lecturer_id }} &bull; {{ profile.department }}</p>
+</div>
+<div class="row g-4">
+  <div class="col-lg-4">
+    <div class="card shadow-sm text-center p-4">
+      <div style="width:80px;height:80px;border-radius:50%;background:#10b981;color:white;display:flex;align-items:center;justify-content:center;font-size:2rem;font-weight:800;margin:0 auto 16px">
+        {{ profile.user.first_name|first|upper }}{{ profile.user.last_name|first|upper }}
+      </div>
+      <h5 class="fw-bold">{{ profile.user.get_full_name }}</h5>
+      <p class="text-muted small">{{ profile.user.email }}</p>
+      {% if profile.user.phone %}<p class="text-muted small"><i class="fas fa-phone me-1"></i>+237 {{ profile.user.phone }}</p>{% endif %}
+      <hr/>
+      <div class="text-start">
+        <div class="d-flex justify-content-between py-1 border-bottom"><span class="text-muted small">ID</span><code>{{ profile.lecturer_id }}</code></div>
+        <div class="d-flex justify-content-between py-1 border-bottom"><span class="text-muted small">Department</span><strong class="small">{{ profile.department|default:"—" }}</strong></div>
+        <div class="d-flex justify-content-between py-1 border-bottom"><span class="text-muted small">Qualification</span><strong class="small">{{ profile.qualification|default:"—" }}</strong></div>
+        <div class="d-flex justify-content-between py-1 border-bottom"><span class="text-muted small">Office</span><strong class="small">{{ profile.office|default:"—" }}</strong></div>
+        <div class="d-flex justify-content-between py-1"><span class="text-muted small">Office Hours</span><strong class="small">{{ profile.office_hours|default:"—" }}</strong></div>
+      </div>
+    </div>
+  </div>
+  <div class="col-lg-8">
+    <div class="card shadow-sm">
+      <div class="card-header bg-white fw-bold"><i class="fas fa-book me-2 text-success"></i>Courses ({{ courses.count }})</div>
+      <div class="card-body p-0">
+        <ul class="list-group list-group-flush">
+          {% for c in courses %}
+          <li class="list-group-item d-flex justify-content-between align-items-center py-3">
+            <div>
+              <span class="badge bg-primary me-2">{{ c.code }}</span>
+              <span class="fw-semibold">{{ c.title }}</span>
+              <small class="text-muted ms-2">{{ c.credits }} credits</small>
+            </div>
+            <span class="badge bg-light text-dark border">{{ c.enrollments.count }} students</span>
+          </li>
+          {% empty %}
+          <li class="list-group-item text-muted text-center py-3">No courses assigned yet.</li>
+          {% endfor %}
+        </ul>
+      </div>
+    </div>
+  </div>
+</div>
+{% endblock %}

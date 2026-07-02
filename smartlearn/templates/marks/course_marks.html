@@ -1,0 +1,137 @@
+{% extends 'base/base.html' %}
+{% block title %}Marks — {{ course.code }}{% endblock %}
+{% block content %}
+<div class="page-header d-flex justify-content-between align-items-start flex-wrap gap-2">
+  <div>
+    <a href="{% url 'marks:dashboard' %}" class="btn btn-outline-secondary btn-sm mb-3">
+      <i class="fas fa-arrow-left me-1"></i>Back
+    </a>
+    <h1><i class="fas fa-chart-bar me-2 text-primary"></i>Marks — {{ course.code }}</h1>
+    <p class="text-muted">{{ course.title }} &bull; {{ academic_year }} &bull; {{ semester }}</p>
+  </div>
+  <div class="d-flex gap-2 flex-wrap">
+    <a href="{% url 'marks:enter' course.code %}?mark_type={{ selected_type }}&semester={{ semester }}"
+       class="btn btn-primary btn-sm"><i class="fas fa-edit me-1"></i>Enter Marks</a>
+    <a href="{% url 'marks:upload' course.code %}" class="btn btn-success btn-sm">
+      <i class="fas fa-file-excel me-1"></i>Upload Excel</a>
+    <a href="{% url 'marks:export' course.code %}?academic_year={{ academic_year }}&semester={{ semester }}"
+       class="btn btn-outline-secondary btn-sm"><i class="fas fa-download me-1"></i>Export</a>
+  </div>
+</div>
+
+<!-- Filters -->
+<div class="card shadow-sm mb-4">
+  <div class="card-body">
+    <form method="get" class="row g-2 align-items-end">
+      <div class="col-md-3">
+        <label class="form-label small fw-semibold">Mark Type</label>
+        <select name="mark_type" class="form-select form-select-sm" onchange="this.form.submit()">
+          <option value="">All Types</option>
+          {% for val, label in mark_types %}
+          <option value="{{ val }}" {% if val == selected_type %}selected{% endif %}>{{ label }}</option>
+          {% endfor %}
+        </select>
+      </div>
+      <div class="col-md-3">
+        <label class="form-label small fw-semibold">Semester</label>
+        <select name="semester" class="form-select form-select-sm" onchange="this.form.submit()">
+          {% for s in semesters %}
+          <option value="{{ s }}" {% if s == semester %}selected{% endif %}>{{ s }}</option>
+          {% endfor %}
+        </select>
+      </div>
+      <div class="col-md-3">
+        <label class="form-label small fw-semibold">Academic Year</label>
+        <input type="text" name="academic_year" class="form-control form-control-sm"
+               value="{{ academic_year }}" onchange="this.form.submit()"/>
+      </div>
+      <div class="col-md-3">
+        {% if stats.avg %}
+        <div class="p-2 bg-light rounded text-center">
+          <div class="fw-bold text-primary" style="font-size:1.4rem">{{ stats.avg|floatformat:1 }}/20</div>
+          <div class="text-muted small">Class Average</div>
+        </div>
+        {% endif %}
+      </div>
+    </form>
+  </div>
+</div>
+
+<!-- Marks table -->
+<div class="card shadow-sm">
+  <div class="card-body p-0">
+    <div class="table-responsive">
+      <table class="table table-hover mb-0" id="marksTable">
+        <thead class="table-light">
+          <tr>
+            <th>#</th>
+            <th>Student ID</th>
+            <th>Name</th>
+            <th>Level</th>
+            {% if all_types %}
+              {% for t in all_types %}
+              <th class="text-center">{{ t|upper }}</th>
+              {% endfor %}
+            {% else %}
+            <th class="text-center">Score /20</th>
+            {% endif %}
+            <th class="text-center">Grade</th>
+          </tr>
+        </thead>
+        <tbody>
+          {% for row in students_data %}
+          <tr>
+            <td class="text-muted small">{{ forloop.counter }}</td>
+            <td><code class="small">{{ row.student.student_id }}</code></td>
+            <td class="fw-semibold">{{ row.student.user.get_full_name }}</td>
+            <td><span class="badge bg-secondary">{{ row.student.level|default:"—" }}</span></td>
+            {% if all_types %}
+              {% for t in all_types %}
+              <td class="text-center">
+                {% if t in row.scores %}
+                <span class="fw-bold {% if row.scores|default:'' %}
+                  {% with s=row.scores %}
+                    {% if s %}text-success{% endif %}
+                  {% endwith %}
+                {% endif %}">
+                  {{ row.scores|get_item:t|default:"—" }}
+                </span>
+                {% else %}
+                <span class="text-muted">—</span>
+                {% endif %}
+              </td>
+              {% endfor %}
+            {% else %}
+            <td class="text-center fw-bold">—</td>
+            {% endif %}
+            <td class="text-center">
+              {% for t, m in row.scores.items %}
+              <span class="badge
+                {% if m.grade_letter == 'A' %}bg-success
+                {% elif m.grade_letter == 'B' %}bg-primary
+                {% elif m.grade_letter == 'C' %}bg-warning text-dark
+                {% elif m.grade_letter == 'D' %}bg-orange
+                {% else %}bg-danger{% endif %}">
+                {{ m.grade_letter }}
+              </span>
+              {% empty %}
+              <span class="text-muted">—</span>
+              {% endfor %}
+            </td>
+          </tr>
+          {% empty %}
+          <tr>
+            <td colspan="10" class="text-center text-muted py-5">
+              <i class="fas fa-clipboard fa-2x mb-2 d-block"></i>
+              No marks recorded yet.
+              <a href="{% url 'marks:enter' course.code %}">Enter marks</a> or
+              <a href="{% url 'marks:upload' course.code %}">upload Excel</a>.
+            </td>
+          </tr>
+          {% endfor %}
+        </tbody>
+      </table>
+    </div>
+  </div>
+</div>
+{% endblock %}

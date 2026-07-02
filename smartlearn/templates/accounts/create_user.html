@@ -1,0 +1,110 @@
+{% extends 'base/base.html' %}
+{% block title %}Create User Account{% endblock %}
+{% block content %}
+<div class="page-header">
+  <a href="{% url 'accounts:approval_dashboard' %}" class="btn btn-outline-secondary btn-sm mb-3">
+    <i class="fas fa-arrow-left me-1"></i>Back to Approvals
+  </a>
+  <h1><i class="fas fa-user-plus me-2 text-primary"></i>Create New Account</h1>
+  <p class="text-muted">Create a pre-verified lecturer or parent account directly.</p>
+</div>
+
+<div class="row justify-content-center">
+  <div class="col-lg-6">
+    <div class="card shadow-sm">
+      <div class="card-body p-4">
+        <div class="alert alert-info mb-4">
+          <i class="fas fa-info-circle me-2"></i>
+          Accounts created here are <strong>automatically approved</strong> and ready to use immediately.
+          Use this for lecturers and parents who you have already verified in person.
+        </div>
+
+        <form method="post">
+          {% csrf_token %}
+          <div class="row mb-3">
+            <div class="col-md-6">
+              <label class="form-label fw-semibold">First Name</label>
+              <input type="text" name="first_name" class="form-control" required placeholder="Jean"/>
+            </div>
+            <div class="col-md-6">
+              <label class="form-label fw-semibold">Last Name</label>
+              <input type="text" name="last_name" class="form-control" required placeholder="Ndongo"/>
+            </div>
+          </div>
+          <div class="mb-3">
+            <label class="form-label fw-semibold">Username</label>
+            <input type="text" name="username" class="form-control" required placeholder="prof_ndongo"/>
+          </div>
+          <div class="mb-3">
+            <label class="form-label fw-semibold">Email</label>
+            <input type="email" name="email" class="form-control" required placeholder="ndongo@school.cm"/>
+          </div>
+          <div class="mb-3">
+            <label class="form-label fw-semibold">
+              <i class="fas fa-phone me-1"></i>Phone
+              <span class="text-muted fw-normal small">(MTN / Orange)</span>
+            </label>
+            <div class="input-group">
+              <span class="input-group-text">🇨🇲 +237</span>
+              <input type="tel" name="phone" class="form-control" placeholder="6XX XXX XXX" maxlength="9"/>
+            </div>
+          </div>
+          <div class="mb-3">
+            <label class="form-label fw-semibold">Role</label>
+            <select name="role" class="form-select" required>
+              <option value="student">🎓 Student</option>
+              <option value="lecturer" selected>👨‍🏫 Lecturer</option>
+              <option value="parent">👪 Parent</option>
+            </select>
+            <div class="form-text">
+              Choose <strong>Lecturer</strong> for teaching staff, <strong>Parent</strong> for guardians,
+              or <strong>Student</strong> for pre-verified students.
+            </div>
+          </div>
+          <div class="row mb-4">
+            <div class="col-md-6">
+              <label class="form-label fw-semibold">Password</label>
+              <input type="password" name="password1" class="form-control" required placeholder="Min. 8 characters"/>
+            </div>
+            <div class="col-md-6">
+              <label class="form-label fw-semibold">Confirm Password</label>
+              <input type="password" name="password2" class="form-control" required placeholder="Repeat password"/>
+            </div>
+          </div>
+          <button type="submit" class="btn btn-primary btn-lg w-100">
+            <i class="fas fa-user-check me-2"></i>Create & Approve Account
+          </button>
+        </form>
+      </div>
+    </div>
+  </div>
+
+  <!-- Info panel -->
+  <div class="col-lg-4">
+    <div class="card shadow-sm mb-3">
+      <div class="card-header bg-white fw-bold"><i class="fas fa-shield-alt me-2 text-success"></i>Security Notes</div>
+      <div class="card-body">
+        <ul class="small text-muted mb-0">
+          <li class="mb-2">Only <strong>admins</strong> can create lecturer accounts</li>
+          <li class="mb-2">Students register themselves but must be <strong>approved</strong> by admin</li>
+          <li class="mb-2">Roles can be <strong>changed</strong> at any time from the approvals panel</li>
+          <li class="mb-2">Deactivated accounts <strong>cannot login</strong> at all</li>
+          <li>The user's role determines which <strong>dashboard and features</strong> they see</li>
+        </ul>
+      </div>
+    </div>
+
+    <div class="card shadow-sm">
+      <div class="card-header bg-white fw-bold"><i class="fas fa-lock me-2 text-primary"></i>Role Access Summary</div>
+      <div class="card-body p-0">
+        <ul class="list-group list-group-flush small">
+          <li class="list-group-item"><span class="badge bg-primary me-2">🎓 Student</span>Courses, assignments, grades, quizzes, AI tutor</li>
+          <li class="list-group-item"><span class="badge bg-success me-2">👨‍🏫 Lecturer</span>Create assignments, enter marks, live classes, AI quiz gen</li>
+          <li class="list-group-item"><span class="badge bg-warning text-dark me-2">👪 Parent</span>Family dashboard, monitor children only</li>
+          <li class="list-group-item"><span class="badge bg-dark me-2">⚙️ Admin</span>Everything + user approvals + analytics</li>
+        </ul>
+      </div>
+    </div>
+  </div>
+</div>
+{% endblock %}

@@ -1,0 +1,55 @@
+{% extends 'base/base.html' %}
+{% block title %}{{ assignment.title }}{% endblock %}
+{% block content %}
+<div class="page-header">
+  <a href="/assignments/" class="btn btn-outline-secondary btn-sm mb-3"><i class="fas fa-arrow-left me-1"></i>Back</a>
+  <h1>{{ assignment.title }}</h1>
+  <p class="text-muted">{{ assignment.course.code }} — {{ assignment.course.title }}</p>
+</div>
+<div class="row g-4">
+  <div class="col-lg-8">
+    <div class="card shadow-sm mb-4">
+      <div class="card-header bg-white fw-bold"><i class="fas fa-file-alt me-2"></i>Assignment Details</div>
+      <div class="card-body">{{ assignment.description|linebreaks }}</div>
+    </div>
+    {% if assignment.file %}
+    <div class="card shadow-sm mb-4">
+      <div class="card-body">
+        <i class="fas fa-paperclip me-2 text-primary"></i>
+        <a href="{{ assignment.file.url }}" target="_blank" class="btn btn-outline-primary btn-sm">Download Question File</a>
+      </div>
+    </div>
+    {% endif %}
+    {% if submission %}
+    <div class="card shadow-sm border-success">
+      <div class="card-header bg-success text-white fw-bold"><i class="fas fa-check me-2"></i>Your Submission</div>
+      <div class="card-body">
+        <p><strong>Submitted:</strong> {{ submission.submitted_at|date:"d M Y H:i" }}</p>
+        <p><strong>Status:</strong> <span class="badge bg-{% if submission.status == 'graded' %}success{% else %}warning{% endif %}">{{ submission.get_status_display }}</span></p>
+        {% if submission.marks_obtained is not None %}
+        <p><strong>Score:</strong> {{ submission.marks_obtained }}/{{ assignment.total_marks }}</p>
+        {% endif %}
+        {% if submission.feedback %}
+        <p><strong>Feedback:</strong> {{ submission.feedback }}</p>
+        {% endif %}
+        {% if submission.ai_feedback %}
+        <div class="alert alert-info mt-2"><i class="fas fa-robot me-2"></i><strong>AI Feedback:</strong> {{ submission.ai_feedback }}</div>
+        {% endif %}
+      </div>
+    </div>
+    {% elif user.role == 'student' %}
+    <a href="/assignments/{{ assignment.pk }}/submit/" class="btn btn-primary btn-lg"><i class="fas fa-upload me-2"></i>Submit Assignment</a>
+    {% endif %}
+  </div>
+  <div class="col-lg-4">
+    <div class="card shadow-sm">
+      <div class="card-body">
+        <h6 class="fw-bold mb-3">Assignment Info</h6>
+        <div class="d-flex justify-content-between py-2 border-bottom"><span class="text-muted">Due Date</span><strong class="text-danger">{{ assignment.due_date|date:"d M Y" }}</strong></div>
+        <div class="d-flex justify-content-between py-2 border-bottom"><span class="text-muted">Total Marks</span><strong>{{ assignment.total_marks }}</strong></div>
+        <div class="d-flex justify-content-between py-2"><span class="text-muted">Course</span><strong>{{ assignment.course.code }}</strong></div>
+      </div>
+    </div>
+  </div>
+</div>
+{% endblock %}
